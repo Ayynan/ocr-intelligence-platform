@@ -700,8 +700,7 @@ body.light-mode i:not([style*="color: #3b82f6"]):not([style*="color:#3b82f6"]) {
                         </label>
                     </div>
                 </div>
-                <select id="ocr-language-selector" style="background: rgba(15, 23, 42, 0.8); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; outline: none;"></select>
-                <select id="ocr-language-selector" style="margin-top: 14px; background: rgba(15, 23, 42, 0.8); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; outline: none;">
+                                <select id="ocr-language-selector" style="margin-top: 14px; background: rgba(15, 23, 42, 0.8); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; outline: none;">
     <option value="eng">English</option>
     <option value="urd">Urdu (اردو)</option>
     <option value="ara">Arabic (العربية)</option>
@@ -1247,15 +1246,19 @@ async function processAndRenderPdfFirstPageThumbnailInstance(file) {
     try {
 // 1. Language & Script Detection
 const langSelectElem = document.getElementById('ocr-language-selector');
-const selectedLanguage = langSelectElem ? langSelectElem.value : 'eng';
+const selectedLanguage = (langSelectElem && langSelectElem.value) ? langSelectElem.value : 'eng';
 
 // Check if selected language relies on non-Latin scripts (Urdu, Arabic, Hindi, Chinese)
 const hasNonLatin = selectedLanguage.includes('urd') || selectedLanguage.includes('ara') || selectedLanguage.includes('zho') || selectedLanguage.includes('hin');
 const isLatinScript = !hasNonLatin;
 
 // 2. Initialize Tesseract Worker
+statusText.textContent = "Status: Loading OCR engine...";
 const worker = await Tesseract.createWorker(selectedLanguage, 1, {
     logger: m => {
+        if (m.status && m.status !== 'recognizing text') {
+            statusText.textContent = `Status: ${m.status} (${Math.round((m.progress || 0) * 100)}%)`;
+        }
         if (m.status === 'recognizing text' && activeFileType !== "application/pdf") {
             const pct = Math.round(m.progress * 100);
             progressBar.style.width = `${pct}%`;
@@ -1346,10 +1349,6 @@ if (filterToggle.checked && isLatinScript) {
     processingSource = await applyContrastEnhancementFilterMatrix(canvas, true);
 }
 
-// Single Image Flow Fix:
-if (filterToggle.checked && isLatinScript) { 
-    sourceAsset = await applyContrastEnhancementFilterMatrix(activeFileStream); 
-}
                 
                 // Save this page's visual canvas into memory for the background PDF layer
                 window.processedCanvasesArray.push(processingSource);
@@ -1412,7 +1411,7 @@ if (isLatinScript) {
             statusText.textContent = "Status: Building valid PDF architecture...";
                     
                     // 1. Initialize a genuine, structural jsPDF container
-                    const doc = new jsPDF({
+                    const doc = new (window.jspdf ? window.jspdf.jsPDF : window.jsPDF)({
                         orientation: "portrait",
                         unit: "mm",
                         format: "a4"
@@ -1450,19 +1449,24 @@ if (isLatinScript) {
             window.lastOcrResults = [data];
             
             // Convert file object to a canvas mapping if it's run via single file stream upload channels
-            const imageCanvas = document.createElement('canvas');
-            const imageCtx = imageCanvas.getContext('2d');
-            const imgElement = new Image();
-            imgElement.src = URL.createObjectURL(sourceAsset);
-            await new Promise(resolve => {
-                imgElement.onload = () => {
-                    imageCanvas.width = imgElement.width;
-                    imageCanvas.height = imgElement.height;
-                    imageCtx.drawImage(imgElement, 0, 0);
-                    window.processedCanvasesArray.push(imageCanvas);
-                    resolve();
-                };
-            });
+            if (sourceAsset instanceof HTMLCanvasElement) {
+                window.processedCanvasesArray.push(sourceAsset);
+            } else {
+                const imageCanvas = document.createElement('canvas');
+                const imageCtx = imageCanvas.getContext('2d');
+                const imgElement = new Image();
+                imgElement.src = URL.createObjectURL(sourceAsset);
+                await new Promise(resolve => {
+                    imgElement.onload = () => {
+                        imageCanvas.width = imgElement.width;
+                        imageCanvas.height = imgElement.height;
+                        imageCtx.drawImage(imgElement, 0, 0);
+                        window.processedCanvasesArray.push(imageCanvas);
+                        resolve();
+                    };
+                    imgElement.onerror = () => resolve();
+                });
+            }
             
             // --- FIXED PROBLEM 2: CONVERTED SINGLE IMAGE BLOB AS WELL ---
             const blob = new Blob([comprehensiveTextCompilation], { type: 'text/plain' });
@@ -1487,7 +1491,7 @@ if (isLatinScript) {
 
     } catch (error) {
         console.error(error);
-        statusText.textContent = "Status: Matrix pipeline execution crash";
+        statusText.textContent = "Status: OCR failed - " + (error && error.message ? error.message : "please try again");
     } finally {
         convertBtn.disabled = false;
     }
@@ -1511,6 +1515,7 @@ if (isLatinScript) {
                         ctx.drawImage(img, 0, 0); 
                         runFilterAlgorithmProcessing(canvas, ctx, resolve); 
                     };
+                    img.onerror = () => resolve(sourceData);
                 }
             });
         }
