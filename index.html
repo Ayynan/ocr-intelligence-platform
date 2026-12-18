@@ -2182,24 +2182,59 @@ document.addEventListener('DOMContentLoaded', function () {
     switchToolView('home-view');
 });
     </script>
-    <button id="pwa-install-btn" type="button" style="display:none;position:fixed;left:16px;bottom:16px;z-index:9998;background:#3b82f6;color:#fff;border:none;border-radius:999px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;">📲 Install App</button>
     <script>
     (function(){
       if('serviceWorker' in navigator){
         window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
       }
+      var row=document.getElementById('settings-app-row');
+      var btn=document.getElementById('btn-install-app');
+      var hint=document.getElementById('install-app-hint');
+      if(!row||!btn) return;
+      var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+      if(inApp){ row.style.display='none'; try{localStorage.setItem('docuscan_app_installed','1');}catch(e){} return; }
       var deferredPrompt=null;
-      var btn=document.getElementById('pwa-install-btn');
+      function markInstalled(){
+        btn.textContent='✓ Already installed';
+        btn.disabled=true;
+        btn.style.opacity='0.65';
+        btn.style.cursor='default';
+        hint.textContent='DocuScan app is already installed on this device.';
+        try{localStorage.setItem('docuscan_app_installed','1');}catch(e){}
+      }
+      function markInstallable(){
+        btn.textContent='📲 Install App';
+        btn.disabled=false;
+        btn.style.opacity='1';
+        btn.style.cursor='pointer';
+        hint.textContent='Install DocuScan on your home screen like a real app.';
+      }
+      var knownInstalled=false;
+      try{knownInstalled=localStorage.getItem('docuscan_app_installed')==='1';}catch(e){}
+      if(knownInstalled) markInstalled(); else markInstallable();
+      if(navigator.getInstalledRelatedApps){
+        navigator.getInstalledRelatedApps().then(function(apps){
+          if(apps&&apps.length) markInstalled();
+        }).catch(function(){});
+      }
       window.addEventListener('beforeinstallprompt',function(e){
-        e.preventDefault(); deferredPrompt=e; btn.style.display='block';
+        e.preventDefault(); deferredPrompt=e;
+        try{localStorage.removeItem('docuscan_app_installed');}catch(err){}
+        markInstallable();
       });
       btn.addEventListener('click',function(){
-        if(!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(){ deferredPrompt=null; btn.style.display='none'; });
+        if(btn.disabled) return;
+        if(deferredPrompt){
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function(choice){
+            if(choice&&choice.outcome==='accepted') markInstalled();
+            deferredPrompt=null;
+          });
+        }else{
+          hint.textContent='To install: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".';
+        }
       });
-      window.addEventListener('appinstalled',function(){ btn.style.display='none'; });
-      if(window.matchMedia('(display-mode: standalone)').matches){ btn.style.display='none'; }
+      window.addEventListener('appinstalled',markInstalled);
     })();
     </script>
 </body>
