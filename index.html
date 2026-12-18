@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DocuScan AI Pro — Free Online OCR Tool | Extract Text from Images & PDFs</title>
     <meta name="google-site-verification" content="HNZh4OI9PZ-_GPlZtWa5oPE1B5tUvroXEFFvSyaWvws">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DocuScan">
+    <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEDUlEQVR4nO3cPZITVxSGYY3LCQEpMYFXQOzAmyJ05JBNEThmBQTswiEOVEVRLn+g7vvT9x49Tzw16tJ5dbol9czLq9dvbvB/frn6AFiXOIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEP164WO/e//lwkffxacPb6966JfJX9kLosXkUObFIYtepiUyPA5NjDO6krEXpMoYavTTO2pzyGKmQStkyOZQxmSDnvDOm0MW1+q7QnpuDmVcru8IusWhjEV0HESfOJSxlF7j6BCHMhbUZSitcShjWe2j8a0sUVMc1sbiGgd0Pg5lbKFlTE4rRCfjsDY2cnpYZ+JQxnbOjcxphUgcRIfjcE7Z1InB2RxEx+KwNrZ2dHw2B5E4iMRBdCAOFxwFHBqizUF05R9Sd/T3n68mPMrHz1//+O3lkZ/8/a9/Rh/MBNvHMSeLbx7s435Uuyey92llchl3Hz9/ffAnLzm8jjaO48Kn/kn62DiOaz3ex752jWOFV+SDfaxwqOfsGsciau8PcbQq3Ic4Oqjahzj6KNmHOLqp14c4eirWhzg6q9SHOPor04c4hqjRhzhGKdCHOAbavQ9xjLV1H+IYbt8+tr8TbKYH7xEsw+YgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEFU/Iu3Cf8EYd+/dvypyptjzr/H2P2fcPxA2ThmzqxqH2XjoJ04iMrGMfM6seo1adk4brNmVrWMW/m3soUnN0HlzUEjcRCJg0gcROIgEgeROIjEQSQOInEQFf/43J1gLSpvDneCNSobhzvB2pWNg3biICobhzvB2pWN4+ZOsGbF38oWntwElTcHjcRBJA4icRCJg0gcROIgEgeROIjEQVT84/P2Oy2e+QP4ypujyz04VW/keUTZODoO9Wn7KBsH7cRBVDaOjheST3tNWjaOW6ehPm0Zt/JvZZ95tO0qbw4aiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB9GucWx0695Gh/ofu8bBBBvHscUrcouDTDaO47b8U7/44f3U9neC3Qew2h1fu2dxt30cdzWGsZq9TysMdSCOTx/eDjsMJjk0RJuDSBxE4iA6FofLjq0dHZ/NQXQ4DstjUycGZ3MQiYPoTBzOLNs5N7KTm0MfGzk9LKcVovNxWB5baBlT0+bQx+IaB+S0QtQah+WxrPbRdNgc+lhQl6H0Oa3oYym9xtHtmkMfi+g4iJ4XpPq4XN8RvLx6/abjr7t79/5L99/Jj414ZQ55K2uFTDboCR+yOb6xQkYb+joc+yGYFTLU6Kd37Ob4ni3Sy7SX3Lw47iTSYvImnh3H94TyiAtPzVfGweJ8K0skDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcRP8CGgb7yWIGf+cAAAAASUVORK5CYII=">
     <meta name="description" content="DocuScan AI Pro is a free online OCR tool. Extract text from images and multi-page PDFs, enhance scanned documents, export searchable PDF or Word, and ask AI about your documents — in English, Arabic, Urdu and more.">
     <meta name="keywords" content="free OCR online, OCR tool, extract text from image, PDF to text, image to text, Arabic OCR, Urdu OCR, document scanner online, searchable PDF, DocuScan AI, DocScan, Docu Scan, document scanner, scan to text, photo to text, picture to text, PDF OCR, OCR Arabic, OCR Urdu, convert image to text, convert PDF to text, text extractor, document to text">
     <meta name="author" content="Ayynan">
@@ -2174,6 +2181,26 @@ function switchToolView(targetViewId) {
 document.addEventListener('DOMContentLoaded', function () {
     switchToolView('home-view');
 });
+    </script>
+    <button id="pwa-install-btn" type="button" style="display:none;position:fixed;left:16px;bottom:16px;z-index:9998;background:#3b82f6;color:#fff;border:none;border-radius:999px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;">📲 Install App</button>
+    <script>
+    (function(){
+      if('serviceWorker' in navigator){
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+      }
+      var deferredPrompt=null;
+      var btn=document.getElementById('pwa-install-btn');
+      window.addEventListener('beforeinstallprompt',function(e){
+        e.preventDefault(); deferredPrompt=e; btn.style.display='block';
+      });
+      btn.addEventListener('click',function(){
+        if(!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){ deferredPrompt=null; btn.style.display='none'; });
+      });
+      window.addEventListener('appinstalled',function(){ btn.style.display='none'; });
+      if(window.matchMedia('(display-mode: standalone)').matches){ btn.style.display='none'; }
+    })();
     </script>
 </body>
 </html>
