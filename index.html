@@ -14,6 +14,8 @@
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <style>
         :root {
             --bg-base: #090d16;
@@ -874,13 +876,30 @@ body.light-mode i:not([style*="color: #3b82f6"]):not([style*="color:#3b82f6"]) {
 
         let isSignUpMode = false;
 
-        // Load fake server accounts array map from device local registry
-        let localRegisteredAccounts = JSON.parse(localStorage.getItem('docuscan_vault_users') || '[]');
+        // Firebase Authentication (project: DocuScan-AI)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDKSx_yrcd-3qdYyVaJuK-qzAYehC7kxc0",
+            authDomain: "docuscan-ai-e546b.firebaseapp.com",
+            projectId: "docuscan-ai-e546b",
+            storageBucket: "docuscan-ai-e546b.firebasestorage.app",
+            messagingSenderId: "943362476721",
+            appId: "1:943362476721:web:00100fddfc3df99eecf090"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const firebaseAuth = firebase.auth();
+        let isGuestSession = false;
 
-        const activeCachedUser = localStorage.getItem('docuscan_logged_session');
-        if (activeCachedUser) { 
-            activateAuthenticatedSessionEcosystem(activeCachedUser); 
-        }
+        // Restore a real Firebase session on reload; otherwise show sign-in.
+        firebaseAuth.onAuthStateChanged((user) => {
+            if (user) {
+                isGuestSession = false;
+                localStorage.setItem('docuscan_logged_session', user.email || user.uid);
+                activateAuthenticatedSessionEcosystem(user.displayName || user.email || "Account");
+            } else if (!isGuestSession) {
+                localStorage.removeItem('docuscan_logged_session');
+                bodyNode.className = "logged-out";
+            }
+        });
 const togglePassViewBtn = document.getElementById('btn-toggle-pass-view');
 const passEyeIcon = document.getElementById('pass-eye-icon');
 
@@ -911,94 +930,58 @@ togglePassViewBtn.addEventListener('click', () => {
             document.getElementById('auth-toggle-trigger').addEventListener('click', toggleModeHandler);
         });
 
-        // --- SECURE SIGN-UP / LIVE VERIFICATION CORE ROUTINE ---
-        // Setup state variables for live registration security tokens
-        let generatedVerificationToken = null;
-        let temporaryPendingUser = null;
-        let temporaryPendingPass = null;
-
-        btnAuthSubmit.addEventListener('click', () => {
-            const u = userField.value.trim();
-            const p = passField.value.trim();
-            const emailValidationRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-            
-            if (!u || !p) { 
-                alert("Complete all profile credential fields."); 
-                return; 
-            }
-            if (!emailValidationRegex.test(u)) {
-                alert("Please register using a valid, structural email address (e.g., user@domain.com). Fake phrases are rejected.");
-                return;
-            }
-
-            if (isSignUpMode) {
-                if (localRegisteredAccounts.some(acc => acc.username === u)) { 
-                    alert("This email profile registry is already locked. Try Signing In."); 
-                    return; 
-                }
-
-                // Generate a random 6-digit verification code
-                generatedVerificationToken = Math.floor(100000 + Math.random() * 900000).toString();
-                temporaryPendingUser = u;
-                temporaryPendingPass = p;
-
-                // 1. Check if EmailJS is active and loaded in the HTML head
-                if (typeof emailjs !== 'undefined') {
-                    alert("Verification dispatch sequence running! Sending unique access tokens directly to: " + u);
-                    
-                    // Dispatches the live email code directly from your web client side
-                    emailjs.send("default_service", "YOUR_TEMPLATE_ID", {
-                        to_email: u,
-                        verification_code: generatedVerificationToken
-                    }).then(() => {
-                        const validationAttempt = prompt("A verification security code was sent to your inbox. Please type the 6-digit code here to finalize registration:");
-                        
-                        if (validationAttempt === generatedVerificationToken) {
-                            localRegisteredAccounts.push({ username: temporaryPendingUser, password: temporaryPendingPass });
-                            localStorage.setItem('docuscan_vault_users', JSON.stringify(localRegisteredAccounts));
-                            localStorage.setItem('docuscan_logged_session', temporaryPendingUser);
-                            activateAuthenticatedSessionEcosystem(temporaryPendingUser);
-                            alert("Account verified and registered successfully!");
-                        } else {
-                            alert("Invalid security token code match. Registration rejected.");
-                        }
-                    }).catch((err) => {
-                        console.error("EmailJS failed:", err);
-                        handleDevSimulationFallback(u, p);
-                    });
-                } else {
-                    // 2. Safe Fallback if you haven't linked the emailjs script tag yet
-                    handleDevSimulationFallback(u, p);
-                }
-
-            } else {
-                // Regular Sign In Route
-                const matchFound = localRegisteredAccounts.find(acc => acc.username === u && acc.password === p);
-                if (matchFound || (u === "admin@domain.com" && p === "12345")) {
-                    localStorage.setItem('docuscan_logged_session', u);
-                    activateAuthenticatedSessionEcosystem(u);
-                } else {
-                    alert("Invalid credential signature match found inside local profile tables.");
-                }
-            }
-        });
-
-        // Helper function to keep app working during development testing
-        function handleDevSimulationFallback(user, pass) {
-            const codeOverride = prompt("[Verification Mode Simulator]\nTo test the verification block without live email API configurations, enter '123456' to safely confirm: " + user);
-            if (codeOverride === "123456") {
-                localRegisteredAccounts.push({ username: user, password: pass });
-                localStorage.setItem('docuscan_vault_users', JSON.stringify(localRegisteredAccounts));
-                localStorage.setItem('docuscan_logged_session', user);
-                activateAuthenticatedSessionEcosystem(user);
-                alert("Account created successfully via simulator bypass pass!");
-            } else {
-                alert("Verification process cancelled.");
+        // --- FIREBASE EMAIL/PASSWORD SIGN-UP & SIGN-IN ---
+        function firebaseAuthErrorMessage(error) {
+            switch (error && error.code) {
+                case 'auth/email-already-in-use': return "This email is already registered. Try signing in instead.";
+                case 'auth/invalid-email': return "Please enter a valid email address (e.g., user@domain.com).";
+                case 'auth/weak-password': return "Password is too weak. Use at least 6 characters.";
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                case 'auth/invalid-credential': return "Invalid email or password. Please check and try again.";
+                case 'auth/too-many-requests': return "Too many attempts. Please wait a moment and try again.";
+                case 'auth/network-request-failed': return "Network error. Check your connection and try again.";
+                default: return "Authentication failed. Please try again.";
             }
         }
 
-        btnGuest.addEventListener('click', () => { 
-            activateAuthenticatedSessionEcosystem("Guest Workspace"); 
+        btnAuthSubmit.addEventListener('click', async () => {
+            const u = userField.value.trim();
+            const p = passField.value;
+            const emailValidationRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+            if (!u || !p) {
+                alert("Complete all profile credential fields.");
+                return;
+            }
+            if (!emailValidationRegex.test(u)) {
+                alert("Please use a valid email address (e.g., user@domain.com).");
+                return;
+            }
+
+            const originalButtonHtml = btnAuthSubmit.innerHTML;
+            btnAuthSubmit.disabled = true;
+            btnAuthSubmit.innerHTML = isSignUpMode ? "Creating account..." : "Signing in...";
+            try {
+                if (isSignUpMode) {
+                    await firebaseAuth.createUserWithEmailAndPassword(u, p);
+                    alert("Account created successfully!");
+                } else {
+                    await firebaseAuth.signInWithEmailAndPassword(u, p);
+                }
+                // onAuthStateChanged activates the session UI.
+            } catch (error) {
+                console.error("Firebase auth error:", error);
+                alert(firebaseAuthErrorMessage(error));
+            } finally {
+                btnAuthSubmit.disabled = false;
+                btnAuthSubmit.innerHTML = originalButtonHtml;
+            }
+        });
+
+        btnGuest.addEventListener('click', () => {
+            isGuestSession = true;
+            activateAuthenticatedSessionEcosystem("Guest Workspace");
         });
         
         // --- USER CONTROL PANEL SETTINGS & DROPDOWN MATRIX ---
@@ -1016,18 +999,13 @@ togglePassViewBtn.addEventListener('click', () => {
             e.stopPropagation();
             settingsDropdown.classList.toggle('active');
             
-            // Auto-populate fields based on the currently logged-in account status
-            const currentActiveUser = localStorage.getItem('docuscan_logged_session') || "Guest Workspace";
-            settingsUserField.value = currentActiveUser === "Guest Workspace" ? "Guest" : currentActiveUser;
-            
-            let accountsDb = JSON.parse(localStorage.getItem('docuscan_vault_users') || '[]');
-            let currentAccount = accountsDb.find(acc => acc.username === currentActiveUser);
-            
-            if (currentActiveUser === "admin") {
-                settingsPassField.value = "12345";
-            } else {
-                settingsPassField.value = currentAccount ? currentAccount.password : "";
-            }
+            // Auto-populate fields based on the currently logged-in Firebase account
+            const currentFirebaseUser = firebaseAuth.currentUser;
+            settingsUserField.value = currentFirebaseUser
+                ? (currentFirebaseUser.displayName || currentFirebaseUser.email || "")
+                : "Guest";
+            // Never display the account password; leave blank unless changing it.
+            settingsPassField.value = "";
         });
 
         // Auto-close settings drop panel if user clicks off-bounds
@@ -1057,45 +1035,52 @@ togglePassViewBtn.addEventListener('click', () => {
             }
         });
 
-        // Update profile parameter registries and database rows
-        btnSaveSettings.addEventListener('click', () => {
+        // Update Firebase profile / password (guest preferences stay local to the UI)
+        btnSaveSettings.addEventListener('click', async () => {
             const newUserValue = settingsUserField.value.trim();
-            const newPassValue = settingsPassField.value.trim();
-            const oldSessionUser = localStorage.getItem('docuscan_logged_session');
-            
-            if (!newUserValue || !newPassValue) {
-                alert("Account values cannot be left empty.");
+            const newPassValue = settingsPassField.value;
+            const currentFirebaseUser = firebaseAuth.currentUser;
+
+            if (!newUserValue) {
+                alert("Profile name cannot be left empty.");
                 return;
             }
-            
-            if (oldSessionUser && oldSessionUser !== "Guest Workspace") {
-                let databaseArray = JSON.parse(localStorage.getItem('docuscan_vault_users') || '[]');
-                let userMatchIndex = databaseArray.findIndex(acc => acc.username === oldSessionUser);
-                
-                if (userMatchIndex !== -1) {
-                    databaseArray[userMatchIndex].username = newUserValue;
-                    databaseArray[userMatchIndex].password = newPassValue;
-                    localStorage.setItem('docuscan_vault_users', JSON.stringify(databaseArray));
-                } else if (oldSessionUser === "admin") {
-                    // Seed newly customized admin variants directly into the database structure array
-                    databaseArray.push({ username: newUserValue, password: newPassValue });
-                    localStorage.setItem('docuscan_vault_users', JSON.stringify(databaseArray));
-                }
-                
-                localStorage.setItem('docuscan_logged_session', newUserValue);
-                activateAuthenticatedSessionEcosystem(newUserValue);
-                alert("Account settings saved successfully!");
-                settingsDropdown.classList.remove('active');
-            } else {
+
+            if (!currentFirebaseUser) {
                 alert("Guest workspace preferences temporarily cached.");
                 activateAuthenticatedSessionEcosystem(newUserValue);
                 settingsDropdown.classList.remove('active');
+                return;
+            }
+
+            try {
+                if (newUserValue !== (currentFirebaseUser.displayName || "") && newUserValue !== currentFirebaseUser.email) {
+                    await currentFirebaseUser.updateProfile({ displayName: newUserValue });
+                }
+                if (newPassValue) {
+                    await currentFirebaseUser.updatePassword(newPassValue);
+                    settingsPassField.value = "";
+                }
+                activateAuthenticatedSessionEcosystem(newUserValue);
+                alert("Account settings saved successfully!");
+                settingsDropdown.classList.remove('active');
+            } catch (error) {
+                console.error("Firebase settings error:", error);
+                if (error && error.code === 'auth/requires-recent-login') {
+                    alert("For security, please sign out and sign in again before changing your password.");
+                } else if (error && error.code === 'auth/weak-password') {
+                    alert("Password is too weak. Use at least 6 characters.");
+                } else {
+                    alert("Could not save account settings. Please try again.");
+                }
             }
         });
 
         // Consolidated exit execution block listener targeting drop element links
-        document.getElementById('btn-action-logout').addEventListener('click', () => { 
-            localStorage.removeItem('docuscan_logged_session'); 
+        document.getElementById('btn-action-logout').addEventListener('click', async () => {
+            isGuestSession = false;
+            try { await firebaseAuth.signOut(); } catch (e) { console.error("Firebase sign-out error:", e); }
+            localStorage.removeItem('docuscan_logged_session');
             bodyNode.className = "logged-out"; 
             clearActiveStreamEcosystemState(); 
             outputTextarea.value = ""; 
