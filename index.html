@@ -598,6 +598,7 @@ body.light-mode i:not([style*="color: #3b82f6"]):not([style*="color:#3b82f6"]) {
             </div>
 
             <button class="auth-submit-btn" id="btn-action-auth-submit"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+            <div id="auth-error-msg" style="display:none; color:#f87171; font-size:0.85rem; margin-bottom:12px;"></div>
             <button class="guest-trigger-btn" id="btn-action-guest"><i class="fa-solid fa-user-secret"></i> Continue as Guest</button>
             
             <div class="auth-toggle-link" id="auth-switcher-msg">
@@ -945,17 +946,24 @@ togglePassViewBtn.addEventListener('click', () => {
             }
         }
 
+        const authErrorMsg = document.getElementById('auth-error-msg');
+        function showAuthError(message) {
+            authErrorMsg.textContent = message;
+            authErrorMsg.style.display = message ? 'block' : 'none';
+        }
+
         btnAuthSubmit.addEventListener('click', async () => {
+            showAuthError('');
             const u = userField.value.trim();
             const p = passField.value;
             const emailValidationRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
             if (!u || !p) {
-                alert("Complete all profile credential fields.");
+                showAuthError("Complete all profile credential fields.");
                 return;
             }
             if (!emailValidationRegex.test(u)) {
-                alert("Please use a valid email address (e.g., user@domain.com).");
+                showAuthError("Please use a valid email address (e.g., user@domain.com).");
                 return;
             }
 
@@ -972,7 +980,7 @@ togglePassViewBtn.addEventListener('click', () => {
                 // onAuthStateChanged activates the session UI.
             } catch (error) {
                 console.error("Firebase auth error:", error);
-                alert(firebaseAuthErrorMessage(error));
+                showAuthError(firebaseAuthErrorMessage(error));
             } finally {
                 btnAuthSubmit.disabled = false;
                 btnAuthSubmit.innerHTML = originalButtonHtml;
