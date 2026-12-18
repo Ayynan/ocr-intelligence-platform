@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ayynan.github.io/ocr-intelligence-platform/sitemap.xml
