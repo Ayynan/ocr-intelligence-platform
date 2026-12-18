@@ -2254,7 +2254,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.18.4";
+      var APP_VERSION="2026.12.18.5";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
@@ -2278,7 +2278,7 @@ document.addEventListener('DOMContentLoaded', function () {
       setInterval(checkVersion,5*60*1000);
     })();
     </script>
-    <div id="install-banner" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:9999;width:calc(100vw - 32px);max-width:380px;background:#131c2e;border:1px solid rgba(59,130,246,.45);border-radius:14px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.55);box-sizing:border-box;">
+    <div id="install-banner" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:10002;width:calc(100vw - 32px);max-width:380px;background:#131c2e;border:1px solid rgba(59,130,246,.45);border-radius:14px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.55);box-sizing:border-box;">
         <div style="color:#fff;font-weight:700;font-size:15px;margin-bottom:4px;">📲 Install the DocuScan app?</div>
         <div style="color:#94a3b8;font-size:13px;line-height:1.45;margin-bottom:12px;" id="install-banner-text">Do you want to install the app on your home screen for faster access?</div>
         <div style="display:flex;gap:8px;">
@@ -2317,11 +2317,12 @@ document.addEventListener('DOMContentLoaded', function () {
           text.textContent='To install: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".';
         }
       });
-      window.addEventListener('load',function(){
-        setTimeout(function(){
-          if(!flag('docuscan_app_installed')&&!flag('docuscan_install_banner_closed')) banner.style.display='block';
-        },2000);
-      });
+      function showBanner(){
+        if(!flag('docuscan_app_installed')&&!flag('docuscan_install_banner_closed')) banner.style.display='block';
+      }
+      window.addEventListener('load',function(){ setTimeout(showBanner,2000); });
+      var guestBtn=document.getElementById('btn-action-guest');
+      if(guestBtn){ guestBtn.addEventListener('click',function(){ setTimeout(showBanner,800); }); }
     })();
     </script>
 </body>
