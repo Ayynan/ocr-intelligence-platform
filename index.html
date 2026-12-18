@@ -251,6 +251,23 @@
     background: #ef4444;
     color: white;
 }
+
+/* Clean account settings panel */
+.user-settings-dropdown{width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:0;gap:0;overflow:hidden}
+.settings-head{display:flex;align-items:center;gap:12px;padding:16px;background:rgba(59,130,246,.08);border-bottom:1px solid var(--border)}
+.settings-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;text-transform:uppercase}
+.settings-head-name{color:#fff;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings-head-email{color:var(--text-secondary);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.settings-body .dropdown-field{box-sizing:border-box;padding:10px 12px}
+.settings-body .dropdown-field[readonly]{opacity:.65;cursor:default}
+.settings-hint{font-size:.72rem;color:var(--text-secondary);margin-top:-4px}
+.settings-msg{display:none;font-size:.8rem;padding:9px 11px;border-radius:8px}
+.settings-msg.ok{display:block;color:#4ade80;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25)}
+.settings-msg.err{display:block;color:#f87171;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25)}
+.settings-divider{height:1px;background:var(--border);margin:2px 0}
+.profile-badge-trigger{max-width:220px}
+#lbl-display-username{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Paste this into your CSS for the feedback container id/class */
 /* Fixes the feedback box to the bottom right corner of the screen */
 #feedback-card { 
@@ -544,36 +561,44 @@ body.light-mode i:not([style*="color: #3b82f6"]):not([style*="color:#3b82f6"]) {
     </div>
     
     <div class="user-settings-dropdown" id="dropdown-settings-panel">
-        <div class="dropdown-section-title">Account Profiles</div>
-        
-        <div class="dropdown-input-wrapper">
-            <label>Profile Name</label>
-            <input type="text" id="settings-username-field" class="dropdown-field" placeholder="Username">
-        </div>
-        
-        <div class="dropdown-input-wrapper">
-            <label>Access Password</label>
-            <div class="password-wrapper">
-                <input type="password" id="settings-password-field" class="dropdown-field" placeholder="••••••••">
-                <button type="button" class="toggle-password-visibility" id="btn-toggle-settings-pass" style="font-size: 0.8rem;">
-                    <i class="fa-regular fa-eye" id="settings-pass-eye"></i>
-                </button>
+        <div class="settings-head">
+            <div class="settings-avatar" id="settings-avatar">G</div>
+            <div style="min-width:0;">
+                <div class="settings-head-name" id="settings-head-name">Guest</div>
+                <div class="settings-head-email" id="settings-head-email">Guest workspace</div>
             </div>
         </div>
-
-        <button class="dropdown-save-btn" id="btn-save-settings">Update Configuration</button>
-
-        <div class="dropdown-section-title">Ecosystem Controls</div>
-        
-        <div class="toggle-row" style="padding: 6px 0; background: transparent; border: none;">
-            <span style="font-size: 0.8rem; color: var(--text-secondary);">Core Image Enhancer</span>
-            <label class="switch" style="transform: scale(0.85);">
-                <input type="checkbox" id="dropdown-filter-toggle" checked>
-                <span class="slider"></span>
-            </label>
+        <div class="settings-body">
+            <div class="dropdown-input-wrapper">
+                <label>Display name</label>
+                <input type="text" id="settings-username-field" class="dropdown-field" placeholder="Your name" autocomplete="name">
+            </div>
+            <div class="dropdown-input-wrapper">
+                <label>Email</label>
+                <input type="email" id="settings-email-field" class="dropdown-field" placeholder="you@example.com" readonly>
+            </div>
+            <div class="dropdown-input-wrapper" id="settings-password-row">
+                <label>New password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="settings-password-field" class="dropdown-field" placeholder="Leave blank to keep current" autocomplete="new-password">
+                    <button type="button" class="toggle-password-visibility" id="btn-toggle-settings-pass" style="font-size: 0.8rem;">
+                        <i class="fa-regular fa-eye" id="settings-pass-eye"></i>
+                    </button>
+                </div>
+                <div class="settings-hint">Only fill this if you want to change your password.</div>
+            </div>
+            <div class="settings-msg" id="settings-msg"></div>
+            <button class="dropdown-save-btn" id="btn-save-settings">Save changes</button>
+            <div class="settings-divider"></div>
+            <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
+                <span style="font-size: 0.85rem; color: var(--text-secondary);">Image enhancer</span>
+                <label class="switch" style="transform: scale(0.85);">
+                    <input type="checkbox" id="dropdown-filter-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
         </div>
-
-        <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-power-off"></i> Exit Workspace</button>
     </div>
 </div>
         </header>
@@ -1031,12 +1056,19 @@ togglePassViewBtn.addEventListener('click', () => {
             e.stopPropagation();
             settingsDropdown.classList.toggle('active');
             
-            // Auto-populate fields based on the currently logged-in Firebase account
             const currentFirebaseUser = firebaseAuth.currentUser;
-            settingsUserField.value = currentFirebaseUser
-                ? (currentFirebaseUser.displayName || currentFirebaseUser.email || "")
+            const displayName = currentFirebaseUser
+                ? (currentFirebaseUser.displayName || (currentFirebaseUser.email || "").split("@")[0] || "Account")
                 : "Guest";
-            // Never display the account password; leave blank unless changing it.
+            settingsUserField.value = currentFirebaseUser ? (currentFirebaseUser.displayName || "") : "Guest";
+            settingsUserField.placeholder = displayName;
+            document.getElementById('settings-email-field').value = currentFirebaseUser ? (currentFirebaseUser.email || "") : "";
+            document.getElementById('settings-head-name').textContent = displayName;
+            document.getElementById('settings-head-email').textContent = currentFirebaseUser ? (currentFirebaseUser.email || "") : "Guest workspace";
+            document.getElementById('settings-avatar').textContent = displayName.charAt(0) || "G";
+            document.getElementById('settings-password-row').style.display = currentFirebaseUser ? "" : "none";
+            const msg = document.getElementById('settings-msg');
+            msg.className = "settings-msg"; msg.textContent = "";
             settingsPassField.value = "";
         });
 
@@ -1067,21 +1099,27 @@ togglePassViewBtn.addEventListener('click', () => {
             }
         });
 
+        function displayNameFallback(user) { return user.displayName || (user.email || "Account").split("@")[0]; }
         // Update Firebase profile / password (guest preferences stay local to the UI)
         btnSaveSettings.addEventListener('click', async () => {
             const newUserValue = settingsUserField.value.trim();
             const newPassValue = settingsPassField.value;
             const currentFirebaseUser = firebaseAuth.currentUser;
 
-            if (!newUserValue) {
-                alert("Profile name cannot be left empty.");
+            const settingsMsg = document.getElementById('settings-msg');
+            const showSettingsMsg = (text, ok) => { settingsMsg.textContent = text; settingsMsg.className = "settings-msg " + (ok ? "ok" : "err"); };
+            if (currentFirebaseUser && !newUserValue && !newPassValue) {
+                showSettingsMsg("Enter a display name or a new password first.", false);
+                return;
+            }
+            if (newPassValue && newPassValue.length < 6) {
+                showSettingsMsg("Password is too weak. Use at least 6 characters.", false);
                 return;
             }
 
             if (!currentFirebaseUser) {
-                alert("Guest workspace preferences temporarily cached.");
-                activateAuthenticatedSessionEcosystem(newUserValue);
-                settingsDropdown.classList.remove('active');
+                activateAuthenticatedSessionEcosystem(newUserValue || "Guest Workspace");
+                showSettingsMsg("Saved for this guest session.", true);
                 return;
             }
 
@@ -1093,17 +1131,17 @@ togglePassViewBtn.addEventListener('click', () => {
                     await currentFirebaseUser.updatePassword(newPassValue);
                     settingsPassField.value = "";
                 }
-                activateAuthenticatedSessionEcosystem(newUserValue);
-                alert("Account settings saved successfully!");
-                settingsDropdown.classList.remove('active');
+                activateAuthenticatedSessionEcosystem(newUserValue || currentFirebaseUser.displayName || currentFirebaseUser.email);
+                document.getElementById('settings-head-name').textContent = newUserValue || currentFirebaseUser.displayName || displayNameFallback(currentFirebaseUser);
+                showSettingsMsg("Settings saved successfully.", true);
             } catch (error) {
                 console.error("Firebase settings error:", error);
                 if (error && error.code === 'auth/requires-recent-login') {
-                    alert("For security, please sign out and sign in again before changing your password.");
+                    showSettingsMsg("For security, sign out and sign in again before changing your password.", false);
                 } else if (error && error.code === 'auth/weak-password') {
-                    alert("Password is too weak. Use at least 6 characters.");
+                    showSettingsMsg("Password is too weak. Use at least 6 characters.", false);
                 } else {
-                    alert("Could not save account settings. Please try again.");
+                    showSettingsMsg("Could not save settings. Please try again.", false);
                 }
             }
         });
