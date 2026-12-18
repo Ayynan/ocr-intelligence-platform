@@ -520,6 +520,38 @@ body.light-mode i:not([style*="color: #3b82f6"]):not([style*="color:#3b82f6"]) {
     color: var(--primary, #3b82f6);
     margin-bottom: 12px;
 }
+
+/* Mobile layout fixes */
+html,body{overflow-x:hidden;max-width:100%}
+img,canvas,video{max-width:100%}
+@media (max-width:900px){
+  body{padding:16px}
+  header{flex-wrap:wrap;gap:12px}
+  .logo-area{flex:1 1 auto;min-width:0}
+  .nav-links{order:3;flex:1 1 100%;margin:0;flex-wrap:wrap;justify-content:center}
+  .nav-btn{padding:8px 12px;font-size:.8rem}
+  .user-profile-badge{margin-left:0}
+  .hero-section{margin:24px auto;padding:0 4px}
+  .hero-content h1{font-size:clamp(1.6rem,7vw,2.5rem);line-height:1.2}
+  .hero-actions{flex-wrap:wrap;gap:10px}
+  .hero-btn{flex:1 1 160px;justify-content:center}
+  .feature-cards-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+  .panel{padding:16px}
+  .auth-card{margin:16px;padding:28px 20px}
+  #app-feedback-card{width:calc(100vw - 32px)!important;right:16px!important}
+}
+@media (max-width:520px){
+  body{padding:12px}
+  .logo-area p{display:none}
+  .badge{display:none}
+  .profile-badge-trigger{max-width:150px}
+  .nav-links{display:grid;grid-template-columns:1fr 1fr}
+  .nav-btn{justify-content:center}
+  .metrics-bar{grid-template-columns:repeat(3,1fr);gap:6px}
+  .metric-val{font-size:.95rem}
+  textarea{min-height:220px}
+  .user-settings-dropdown{position:fixed;top:76px;right:12px;left:12px;width:auto;max-width:none}
+}
     </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
