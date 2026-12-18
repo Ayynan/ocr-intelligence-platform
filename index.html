@@ -601,6 +601,9 @@ body.light-mode i:not([style*="color: #3b82f6"]):not([style*="color:#3b82f6"]) {
             <div id="auth-error-msg" style="display:none; color:#f87171; font-size:0.85rem; margin-bottom:12px;"></div>
             <button class="guest-trigger-btn" id="btn-action-guest"><i class="fa-solid fa-user-secret"></i> Continue as Guest</button>
             
+            <div class="auth-toggle-link" style="margin-bottom:10px;">
+                <span id="auth-forgot-trigger">Forgot password?</span>
+            </div>
             <div class="auth-toggle-link" id="auth-switcher-msg">
                 Don't have an account? <span id="auth-toggle-trigger">Create Account</span>
             </div>
@@ -947,10 +950,32 @@ togglePassViewBtn.addEventListener('click', () => {
         }
 
         const authErrorMsg = document.getElementById('auth-error-msg');
-        function showAuthError(message) {
+        function showAuthError(message, isSuccess) {
             authErrorMsg.textContent = message;
+            authErrorMsg.style.color = isSuccess ? '#34d399' : '#f87171';
             authErrorMsg.style.display = message ? 'block' : 'none';
         }
+
+        document.getElementById('auth-forgot-trigger').addEventListener('click', async () => {
+            const u = userField.value.trim();
+            const emailValidationRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailValidationRegex.test(u)) {
+                showAuthError("Enter your account email above first, then tap Forgot password.");
+                userField.focus();
+                return;
+            }
+            try {
+                await firebaseAuth.sendPasswordResetEmail(u);
+                showAuthError("Password reset email sent to " + u + ". Check your inbox (and spam folder), open the link, and set a new password.", true);
+            } catch (error) {
+                console.error("Firebase password reset error:", error);
+                if (error && error.code === 'auth/user-not-found') {
+                    showAuthError("No account found for this email. Create an account first.");
+                } else {
+                    showAuthError(firebaseAuthErrorMessage(error));
+                }
+            }
+        });
 
         btnAuthSubmit.addEventListener('click', async () => {
             showAuthError('');
