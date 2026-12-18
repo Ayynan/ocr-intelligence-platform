@@ -610,14 +610,24 @@ img,canvas,video{max-width:100%}
                 <input type="email" id="settings-email-field" class="dropdown-field" placeholder="you@example.com" readonly>
             </div>
             <div class="dropdown-input-wrapper" id="settings-password-row">
-                <label>New password</label>
-                <div class="password-wrapper">
-                    <input type="password" id="settings-password-field" class="dropdown-field" placeholder="Leave blank to keep current" autocomplete="new-password">
-                    <button type="button" class="toggle-password-visibility" id="btn-toggle-settings-pass" style="font-size: 0.8rem;">
-                        <i class="fa-regular fa-eye" id="settings-pass-eye"></i>
-                    </button>
+                <label>Password</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <input type="password" class="dropdown-field" value="••••••••" readonly aria-label="Current password hidden for security">
+                    <button type="button" class="dropdown-save-btn" id="btn-change-password" style="white-space:nowrap;padding:10px 14px;">Change</button>
                 </div>
-                <div class="settings-hint">Only fill this if you want to change your password.</div>
+                <div class="settings-hint">Hidden for security — Firebase stores it encrypted, so it can never be shown.</div>
+                <div id="change-password-form" style="display:none;flex-direction:column;gap:10px;margin-top:6px;">
+                    <input type="password" id="settings-current-password-field" class="dropdown-field" placeholder="Current password (to verify it's you)" autocomplete="current-password">
+                    <div class="password-wrapper">
+                        <input type="password" id="settings-password-field" class="dropdown-field" placeholder="New password" autocomplete="new-password">
+                        <button type="button" class="toggle-password-visibility" id="btn-toggle-settings-pass" style="font-size: 0.8rem;">
+                            <i class="fa-regular fa-eye" id="settings-pass-eye"></i>
+                        </button>
+                    </div>
+                    <input type="password" id="settings-confirm-password-field" class="dropdown-field" placeholder="Confirm new password" autocomplete="new-password">
+                    <button type="button" class="dropdown-save-btn" id="btn-confirm-password-change">Verify &amp; change password</button>
+                    <button type="button" id="btn-email-reset-link" style="background:transparent;border:none;color:var(--primary);font-size:.8rem;font-weight:600;cursor:pointer;padding:2px;">Forgot it? Email me a reset link instead</button>
+                </div>
             </div>
             <div class="settings-msg" id="settings-msg"></div>
             <button class="dropdown-save-btn" id="btn-save-settings">Save changes</button>
@@ -1140,12 +1150,8 @@ togglePassViewBtn.addEventListener('click', () => {
 
             const settingsMsg = document.getElementById('settings-msg');
             const showSettingsMsg = (text, ok) => { settingsMsg.textContent = text; settingsMsg.className = "settings-msg " + (ok ? "ok" : "err"); };
-            if (currentFirebaseUser && !newUserValue && !newPassValue) {
-                showSettingsMsg("Enter a display name or a new password first.", false);
-                return;
-            }
-            if (newPassValue && newPassValue.length < 6) {
-                showSettingsMsg("Password is too weak. Use at least 6 characters.", false);
+            if (currentFirebaseUser && !newUserValue) {
+                showSettingsMsg("Enter a display name first.", false);
                 return;
             }
 
@@ -1159,10 +1165,6 @@ togglePassViewBtn.addEventListener('click', () => {
                 if (newUserValue !== (currentFirebaseUser.displayName || "") && newUserValue !== currentFirebaseUser.email) {
                     await currentFirebaseUser.updateProfile({ displayName: newUserValue });
                 }
-                if (newPassValue) {
-                    await currentFirebaseUser.updatePassword(newPassValue);
-                    settingsPassField.value = "";
-                }
                 activateAuthenticatedSessionEcosystem(newUserValue || currentFirebaseUser.displayName || currentFirebaseUser.email);
                 document.getElementById('settings-head-name').textContent = newUserValue || currentFirebaseUser.displayName || displayNameFallback(currentFirebaseUser);
                 showSettingsMsg("Settings saved successfully.", true);
@@ -1175,6 +1177,62 @@ togglePassViewBtn.addEventListener('click', () => {
                 } else {
                     showSettingsMsg("Could not save settings. Please try again.", false);
                 }
+            }
+        });
+
+
+        // Secure password change: verify current password (reauthenticate) first
+        document.getElementById('btn-change-password').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const form = document.getElementById('change-password-form');
+            form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+        });
+        document.getElementById('btn-confirm-password-change').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const user = firebaseAuth.currentUser;
+            const msg = document.getElementById('settings-msg');
+            const show = (t, ok) => { msg.textContent = t; msg.className = "settings-msg " + (ok ? "ok" : "err"); };
+            if (!user) { show("Sign in first to change your password.", false); return; }
+            const current = document.getElementById('settings-current-password-field').value;
+            const next = settingsPassField.value;
+            const confirm = document.getElementById('settings-confirm-password-field').value;
+            if (!current) { show("Enter your current password to verify it's you.", false); return; }
+            if (!next || next.length < 6) { show("New password must be at least 6 characters.", false); return; }
+            if (next !== confirm) { show("New passwords do not match.", false); return; }
+            try {
+                const credential = firebase.auth.EmailAuthProvider.credential(user.email, current);
+                await user.reauthenticateWithCredential(credential);
+                await user.updatePassword(next);
+                document.getElementById('settings-current-password-field').value = "";
+                settingsPassField.value = "";
+                document.getElementById('settings-confirm-password-field').value = "";
+                document.getElementById('change-password-form').style.display = 'none';
+                show("Password changed successfully.", true);
+            } catch (error) {
+                console.error("Password change error:", error);
+                if (error && (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/invalid-login-credentials')) {
+                    show("Current password is incorrect.", false);
+                } else if (error && error.code === 'auth/too-many-requests') {
+                    show("Too many attempts. Wait a few minutes and try again.", false);
+                } else if (error && error.code === 'auth/weak-password') {
+                    show("New password is too weak. Use at least 6 characters.", false);
+                } else {
+                    show("Could not change password. Please try again.", false);
+                }
+            }
+        });
+        document.getElementById('btn-email-reset-link').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const user = firebaseAuth.currentUser;
+            const msg = document.getElementById('settings-msg');
+            const show = (t, ok) => { msg.textContent = t; msg.className = "settings-msg " + (ok ? "ok" : "err"); };
+            if (!user || !user.email) { show("Sign in first.", false); return; }
+            try {
+                await firebaseAuth.sendPasswordResetEmail(user.email);
+                show("Reset link sent to " + user.email + ". Check your inbox and spam.", true);
+            } catch (error) {
+                console.error("Reset email error:", error);
+                show("Could not send reset email. Please try again.", false);
             }
         });
 
