@@ -2254,7 +2254,9 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.18.1";
+      var APP_VERSION="2026.12.18.2";
+      var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+      if(!inApp) return;
       var popup=document.getElementById('update-popup');
       var dismissed=false;
       function checkVersion(){
