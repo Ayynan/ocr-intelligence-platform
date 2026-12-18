@@ -2254,7 +2254,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.18.2";
+      var APP_VERSION="2026.12.18.3";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
@@ -2276,6 +2276,52 @@ document.addEventListener('DOMContentLoaded', function () {
       window.addEventListener('load',function(){ setTimeout(checkVersion,1500); });
       document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkVersion(); });
       setInterval(checkVersion,5*60*1000);
+    })();
+    </script>
+    <div id="install-banner" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:9999;width:calc(100vw - 32px);max-width:380px;background:#131c2e;border:1px solid rgba(59,130,246,.45);border-radius:14px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.55);box-sizing:border-box;">
+        <div style="color:#fff;font-weight:700;font-size:15px;margin-bottom:4px;">📲 Install the DocuScan app?</div>
+        <div style="color:#94a3b8;font-size:13px;line-height:1.45;margin-bottom:12px;" id="install-banner-text">Do you want to install the app on your home screen for faster access?</div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" id="install-banner-install" style="flex:1;background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;">Install</button>
+            <button type="button" id="install-banner-close" style="flex:1;background:transparent;color:#94a3b8;border:1px solid rgba(148,163,184,.35);border-radius:8px;padding:11px;font-weight:600;font-size:14px;cursor:pointer;">Close</button>
+        </div>
+    </div>
+    <script>
+    (function(){
+      var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+      if(inApp) return;
+      var banner=document.getElementById('install-banner');
+      var text=document.getElementById('install-banner-text');
+      var deferred=null;
+      function flag(k){ try{return localStorage.getItem(k)==='1';}catch(e){return false;} }
+      function setFlag(k){ try{localStorage.setItem(k,'1');}catch(e){} }
+      if(flag('docuscan_app_installed')||flag('docuscan_install_banner_closed')) return;
+      window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; });
+      window.addEventListener('appinstalled',function(){ setFlag('docuscan_app_installed'); banner.style.display='none'; });
+      if(navigator.getInstalledRelatedApps){
+        navigator.getInstalledRelatedApps().then(function(apps){
+          if(apps&&apps.length){ setFlag('docuscan_app_installed'); banner.style.display='none'; }
+        }).catch(function(){});
+      }
+      document.getElementById('install-banner-close').addEventListener('click',function(){
+        setFlag('docuscan_install_banner_closed'); banner.style.display='none';
+      });
+      document.getElementById('install-banner-install').addEventListener('click',function(){
+        if(deferred){
+          deferred.prompt();
+          deferred.userChoice.then(function(choice){
+            if(choice&&choice.outcome==='accepted'){ setFlag('docuscan_app_installed'); banner.style.display='none'; }
+            deferred=null;
+          });
+        }else{
+          text.textContent='To install: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".';
+        }
+      });
+      window.addEventListener('load',function(){
+        setTimeout(function(){
+          if(!flag('docuscan_app_installed')&&!flag('docuscan_install_banner_closed')) banner.style.display='block';
+        },2000);
+      });
     })();
     </script>
 </body>
