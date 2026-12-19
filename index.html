@@ -2355,13 +2355,15 @@ function switchToolView(targetViewId) {
     // 2. Hide every view room
     views.forEach(view => {
         view.style.display = 'none';
+        view.classList.remove('active-view');
     });
 
     // 3. Reveal the selected target view
     const activeView = document.getElementById(targetViewId);
     if (activeView) {
         // 'home-view' uses block layout, while tool layouts use flex or block
-        activeView.style.display = 'block'; 
+        activeView.style.display = 'block';
+        activeView.classList.add('active-view');
     } else {
         console.warn(`View with ID "${targetViewId}" was not found in the DOM.`);
     }
@@ -2446,7 +2448,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.77";
+      var APP_VERSION="2026.12.19.78";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
