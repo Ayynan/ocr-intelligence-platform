@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.48";
+      var APP_VERSION="2026.12.19.49";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2543,17 +2543,15 @@ document.addEventListener('DOMContentLoaded', function () {
    var q=input.value.trim(); if(!q) return;
    input.value='';
    histories[mode].push({role:'user',content:q}); render();
-   var downloaded=false; try{downloaded=localStorage.getItem('docuscan_ai_downloaded_qwen')==='1';}catch(e){}
-   if(!downloaded && !generator){
-     histories[mode].push({role:'assistant',content:'The AI is optional and not downloaded yet, so I will not download it automatically. If you want it, tap "Download offline AI" above or in Settings → AI (one time, ~500 MB, use Wi-Fi). The rest of DocuScan works without it.'}); render(); return;
-   }
    var typing=bubble('Thinking...',false); box.appendChild(typing); box.scrollTop=box.scrollHeight;
    sendBtn.disabled=true; sendBtn.textContent='...';
    var msgs=[{role:'system',content:systemPrompt()}].concat(histories[mode].slice(-6));
-   askOfflineAI(msgs).then(function(answer){
+   var downloaded=false; try{downloaded=localStorage.getItem('docuscan_ai_downloaded_qwen')==='1';}catch(e){}
+   var ask=(downloaded||generator)?askOfflineAI(msgs):askOnlineAI(msgs);
+   ask.then(function(answer){
      histories[mode].push({role:'assistant',content:answer}); render();
    }).catch(function(err){
-     histories[mode].push({role:'assistant',content:'The AI is optional and not downloaded yet. If you want it, tap "Download offline AI" above (needs internet once). The rest of DocuScan works without it.'}); render();
+     histories[mode].push({role:'assistant',content:'Sorry, the online AI is busy or you have no internet. Try again in a moment, or download the optional offline AI above to chat without internet.'}); render();
    })
    .then(function(){ sendBtn.disabled=false; sendBtn.textContent='Send'; refreshStatus(); });
  }
@@ -2586,6 +2584,15 @@ document.addEventListener('DOMContentLoaded', function () {
      var txt='';
      try{ txt=out[0].generated_text[out[0].generated_text.length-1].content; }catch(e){ txt=String(out[0].generated_text||''); }
      return (txt||'').trim()||'Sorry, I could not think of an answer. Try asking differently.';
+   });
+ }
+ function askOnlineAI(msgs){
+   return fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:'openai'})})
+   .then(function(r){ return r.text(); })
+   .then(function(t){
+     t=(t||'').trim();
+     if(!t || t.indexOf('success')===2 || t.charAt(0)==='{') throw new Error('busy');
+     return t;
    });
  }
  dlBtn.addEventListener('click',function(){ loadOfflineAI().catch(function(){}); });
