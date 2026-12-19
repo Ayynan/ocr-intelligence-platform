@@ -674,8 +674,8 @@ img,canvas,video{max-width:100%}
         </div>
         <div class="settings-body">
             <button type="button" class="settings-menu-row" id="btn-open-account"><i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i> Account <span class="chev">›</span></button>
-            <div id="settings-updates-section" style="display:none;">
-                <div class="settings-divider"></div>
+            <button type="button" class="settings-menu-row" id="btn-open-updates" style="display:none;"><i class="fa-solid fa-rotate" style="color:var(--primary);font-size:1.1rem;"></i> Updates <span class="chev">›</span></button>
+            <div class="settings-divider"></div>
                 <div class="settings-section-title">Updates</div>
                 <button type="button" class="dropdown-save-btn" id="btn-check-updates" style="padding:11px;">🔄 Check for updates</button>
                 <div class="settings-hint" id="updates-status">Tap to check if a new version is available.</div>
@@ -759,7 +759,15 @@ img,canvas,video{max-width:100%}
                 Don't have an account? <span id="auth-toggle-trigger">Create Account</span>
             </div>
         </div>
-    </div>
+        <div class="settings-subpanel" id="settings-updates-panel">
+            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-updates" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><strong style="color:#fff;">Updates</strong></div>
+            <div class="settings-subbody">
+                <button type="button" class="dropdown-save-btn" id="btn-check-updates" style="padding:11px;">🔄 Check for updates</button>
+                <div class="settings-hint" id="updates-status">Tap to check if a new version is available.</div>
+                <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;">⬇️ Update now</button>
+            </div>
+        </div>
+            </div>
 
 <!-- HOME VIEW / LANDING PAGE -->
 <main id="home-view" class="app-tool-view" style="display: block;">
@@ -2378,12 +2386,14 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.23";
+      var APP_VERSION="2026.12.19.24";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       document.body.style.overscrollBehavior='none';
-      var updSection=document.getElementById('settings-updates-section');
-      if(updSection) updSection.style.display='block';
+      var updRow=document.getElementById('btn-open-updates');
+      if(updRow) updRow.style.display='flex';
+      var updPanel=document.getElementById('settings-updates-panel');
+      if(updRow&&updPanel){ updRow.addEventListener('click',function(){updPanel.classList.add('open');}); document.getElementById('btn-close-updates').addEventListener('click',function(){updPanel.classList.remove('open');}); var dd=document.getElementById('dropdown-settings-panel'); new MutationObserver(function(){if(!dd.classList.contains('active'))updPanel.classList.remove('open');}).observe(dd,{attributes:true,attributeFilter:['class']}); }
       var popup=document.getElementById('update-popup');
       var dismissed=false;
       function checkVersion(){
