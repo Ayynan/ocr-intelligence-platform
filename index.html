@@ -643,6 +643,11 @@ html:has(body.in-app){overscroll-behavior-y:none}
  body.in-app #ai-view.active-view{border-radius:0!important;border:none!important;top:70px;padding-bottom:78px!important;}
  body.in-app:has(#ai-view.active-view) #feedback-toggle-btn{display:none!important;}
 }
+
+@media (max-width:700px){
+ body.in-app #ai-input-bar{position:fixed;left:10px;right:10px;bottom:80px;z-index:10001;margin:0!important;}
+ body.in-app #ai-image-preview{position:fixed;left:10px;right:10px;bottom:146px;z-index:10001;margin:0!important;}
+}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -1022,7 +1027,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
             <div style="flex:1;min-width:0;"><div id="ai-preview-name" style="color:#fff;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div><div style="color:#94a3b8;font-size:.8rem;">Type below what to ask about this image, then Send</div></div>
             <button type="button" id="ai-preview-remove" style="background:transparent;border:none;color:#f87171;font-size:1.2rem;cursor:pointer;">✕</button>
         </div>
-        <div style="display:flex;gap:8px;margin-top:12px;">
+        <div id="ai-input-bar" style="display:flex;gap:8px;margin-top:12px;">
             <button type="button" id="ai-attach-btn" aria-label="Attach image" style="padding:13px 16px;border-radius:50%;border:1px solid var(--border);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;">+</button>
             <input type="file" id="ai-attach-file" accept="image/*" style="display:none;">
             <input type="text" id="ai-chat-input" placeholder="Ask Docu AI..." style="flex:1;padding:13px;border-radius:12px;border:1px solid var(--border);background:#070a12;color:#fff;box-sizing:border-box;min-width:0;">
@@ -2448,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.78";
+      var APP_VERSION="2026.12.19.79";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -3042,7 +3047,7 @@ document.addEventListener('DOMContentLoaded', function () {
        preview.style.bottom=(kb+76)+'px'; preview.style.zIndex='10001';
      }
    } else {
-     bar.style.position=''; bar.style.left=''; bar.style.right=''; bar.style.bottom=''; bar.style.zIndex=''; bar.style.background=''; bar.style.padding='';
+     if(document.body.classList.contains('in-app')){bar.style.position='fixed';bar.style.left='10px';bar.style.right='10px';bar.style.bottom='80px';bar.style.zIndex='10001';bar.style.background='';bar.style.padding='';}else{bar.style.position='';bar.style.left='';bar.style.right='';bar.style.bottom='';bar.style.zIndex='';bar.style.background='';bar.style.padding='';}
      if(preview){ preview.style.position=''; preview.style.left=''; preview.style.right=''; preview.style.bottom=''; preview.style.zIndex=''; }
    }
  }
