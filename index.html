@@ -636,6 +636,12 @@ html:has(body.in-app){overscroll-behavior-y:none}
 #ai-attach-btn,#ai-mic-btn{background:#151c2e!important;border-color:transparent!important;}
 #ai-menu-btn,#ai-name-label,#ai-top-new-chat{background:#151c2e!important;border-color:transparent!important;border-radius:999px!important;}
 </style>
+<style>
+@media (max-width:700px){
+ body.in-app{padding-top:76px}
+ body.in-app header{position:fixed;top:0;left:0;right:0;z-index:9001;background:rgba(9,13,22,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 14px;margin:0;box-sizing:border-box;}
+}
+</style>
 </head>
 <body class="logged-out">
 <script>if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
@@ -2421,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.60";
+      var APP_VERSION="2026.12.19.61";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
