@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.70";
+      var APP_VERSION="2026.12.19.71";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -3002,6 +3002,35 @@ document.addEventListener('DOMContentLoaded', function () {
  wire('ai-attach-camera','ai-camera-file');
  wire('ai-attach-gallery','ai-gallery-file');
  wire('ai-attach-files','ai-doc-file');
+})();
+</script>
+<script>
+(function(){
+ var input=document.getElementById('ai-chat-input');
+ var bar=input.parentNode;
+ var preview=document.getElementById('ai-image-preview');
+ function adjust(){
+   var kb=0;
+   if(window.visualViewport) kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
+   if(kb>80){
+     bar.style.position='fixed'; bar.style.left='12px'; bar.style.right='12px';
+     bar.style.bottom=(kb+10)+'px'; bar.style.zIndex='10001';
+     bar.style.background='#0d1424'; bar.style.borderRadius='28px'; bar.style.padding='6px';
+     if(preview&&preview.style.display!=='none'){
+       preview.style.position='fixed'; preview.style.left='12px'; preview.style.right='12px';
+       preview.style.bottom=(kb+76)+'px'; preview.style.zIndex='10001';
+     }
+   } else {
+     bar.style.position=''; bar.style.left=''; bar.style.right=''; bar.style.bottom=''; bar.style.zIndex=''; bar.style.background=''; bar.style.padding='';
+     if(preview){ preview.style.position=''; preview.style.left=''; preview.style.right=''; preview.style.bottom=''; preview.style.zIndex=''; }
+   }
+ }
+ if(window.visualViewport){
+   window.visualViewport.addEventListener('resize',adjust);
+   window.visualViewport.addEventListener('scroll',adjust);
+ }
+ input.addEventListener('focus',function(){ setTimeout(adjust,150); setTimeout(adjust,450); });
+ input.addEventListener('blur',function(){ setTimeout(adjust,150); });
 })();
 </script>
 </body>
