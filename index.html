@@ -629,6 +629,11 @@ html:has(body.in-app){overscroll-behavior-y:none}
  body.in-app #ai-view.active-view{display:flex;flex-direction:column;height:calc(100dvh - 76px - 86px);margin:0 -12px;padding:10px 12px;box-sizing:border-box;border-radius:0;}
  body.in-app #ai-chat-box{flex:1;max-height:none;min-height:0;}
 }
+
+@media (max-width:700px){
+ body.in-app:has(#ai-view.active-view){padding-left:0;padding-right:0;padding-bottom:0;}
+ body.in-app #ai-view.active-view{width:100vw;height:calc(100dvh - 70px);margin:0;padding:8px 10px 92px;}
+}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -2432,7 +2437,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.72";
+      var APP_VERSION="2026.12.19.73";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
