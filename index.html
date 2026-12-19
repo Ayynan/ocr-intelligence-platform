@@ -591,7 +591,7 @@ img,canvas,video{max-width:100%}
 @media (max-width:700px){
   body.in-app{padding-bottom:92px}
   body.in-app header{flex-wrap:nowrap}
-  body.in-app .nav-links{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(9,13,22,.96);border-top:1px solid var(--border);backdrop-filter:blur(12px);box-sizing:border-box}
+  body.in-app .nav-links{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:9000;display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(9,13,22,.96);border-top:1px solid var(--border);backdrop-filter:blur(12px);box-sizing:border-box}
   body.in-app .nav-links .nav-btn{flex-direction:column;gap:3px;padding:8px 2px;font-size:.68rem;border-radius:10px;justify-content:center;min-width:0}
   body.in-app .nav-links .nav-btn i{font-size:1.05rem}
   body.in-app #feedback-toggle-btn{bottom:92px!important}
@@ -639,7 +639,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
 <style>
 @media (max-width:700px){
  body.in-app{padding-top:76px}
- body.in-app header{position:fixed;top:0;left:0;right:0;z-index:9001;background:rgba(9,13,22,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 14px;margin:0;box-sizing:border-box;}
+ body.in-app header{position:fixed;top:0;left:0;right:0;z-index:9001;background:#090d16;border-bottom:1px solid var(--border);padding:10px 14px;margin:0;box-sizing:border-box;}
 }
 </style>
 </head>
@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.62";
+      var APP_VERSION="2026.12.19.63";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
