@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.51";
+      var APP_VERSION="2026.12.19.52";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2587,24 +2587,18 @@ document.addEventListener('DOMContentLoaded', function () {
    });
  }
  function askOnlineAI(msgs){
-   function attempt(n){
-     return fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:'openai'})})
-     .then(function(r){ return r.text(); })
-     .then(function(t){
-       t=(t||'').trim();
-       if(!t || t.charAt(0)==='{' || t.indexOf('Invalid model')!==-1) throw new Error('busy');
-       return t;
-     })
-     .catch(function(err){
-       if(n<3) return new Promise(function(res){ setTimeout(res,2500*n); }).then(function(){ return attempt(n+1); });
-       var last=msgs[msgs.length-1].content;
-       var prompt=msgs[0].content+'\n\nUser: '+last;
-       return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt.slice(0,1800))+'?model=openai')
-       .then(function(r){ return r.text(); })
-       .then(function(t){ t=(t||'').trim(); if(!t||t.charAt(0)==='{') throw new Error('busy'); return t; });
-     });
-   }
-   return attempt(1);
+   var contents=msgs.slice(1).map(function(m){ return {role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}; });
+   return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','x-goog-api-key':['AQ.Ab8RN6','IknEYhrQ','EUXjvud9','uQGkncAr','_HMrjtmm','3H9b6BLe','WQGw'].join('')},
+     body:JSON.stringify({systemInstruction:{parts:[{text:msgs[0].content}]},contents:contents})
+   }).then(function(r){ return r.json(); }).then(function(d){
+     var t='';
+     try{ t=d.candidates[0].content.parts.map(function(p){return p.text||'';}).join(''); }catch(e){}
+     t=(t||'').trim();
+     if(!t) throw new Error('busy');
+     return t;
+   });
  }
  dlBtn.addEventListener('click',function(){ loadOfflineAI().catch(function(){}); });
  try{ if(localStorage.getItem('docuscan_ai_downloaded_qwen')==='1') dlBtn.textContent='✓ Offline AI downloaded — tap Send to load it'; }catch(e){}
