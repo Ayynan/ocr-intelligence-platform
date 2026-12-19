@@ -970,7 +970,6 @@ html:has(body.in-app){overscroll-behavior-y:none}
         </div>
         <div style="display:flex;gap:8px;margin-bottom:14px;">
             <button type="button" id="ai-mode-doc" style="flex:1;padding:12px;border-radius:12px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">📄 Document AI</button>
-            <button type="button" id="ai-mode-summary" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">📝 Summarize it</button>
             <button type="button" id="ai-mode-general" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">💬 General AI</button>
         </div>
         <button type="button" id="ai-download-btn" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(59,130,246,.5);background:rgba(59,130,246,.12);color:#93c5fd;font-weight:700;cursor:pointer;margin-bottom:10px;">⬇️ Download offline AI (one time, ~130 MB, use Wi-Fi)</button>
@@ -2397,7 +2396,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.39";
+      var APP_VERSION="2026.12.19.40";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2490,7 +2489,7 @@ document.addEventListener('DOMContentLoaded', function () {
  var sendBtn=document.getElementById('ai-chat-send');
  var docBtn=document.getElementById('ai-mode-doc');
  var genBtn=document.getElementById('ai-mode-general');
- var sumBtn=document.getElementById('ai-mode-summary');
+ var sumBtn=null;
  var status=document.getElementById('ai-doc-status');
  function docText(){ var o=document.getElementById('output'); return o?o.value.trim():''; }
  function refreshStatus(){
@@ -2502,7 +2501,7 @@ document.addEventListener('DOMContentLoaded', function () {
    mode=m;
    docBtn.style.background=m==='doc'?'#3b82f6':'transparent'; docBtn.style.color=m==='doc'?'#fff':'#cbd5e1'; docBtn.style.borderColor=m==='doc'?'#3b82f6':'var(--border)';
    genBtn.style.background=m==='general'?'#3b82f6':'transparent'; genBtn.style.color=m==='general'?'#fff':'#cbd5e1'; genBtn.style.borderColor=m==='general'?'#3b82f6':'var(--border)';
-   sumBtn.style.background=m==='summary'?'#3b82f6':'transparent'; sumBtn.style.color=m==='summary'?'#fff':'#cbd5e1'; sumBtn.style.borderColor=m==='summary'?'#3b82f6':'var(--border)';
+   
    render(); refreshStatus();
  }
  function bubble(text,me){
@@ -2546,7 +2545,7 @@ document.addEventListener('DOMContentLoaded', function () {
  }
  docBtn.addEventListener('click',function(){setMode('doc');});
  genBtn.addEventListener('click',function(){setMode('general');});
- sumBtn.addEventListener('click',function(){ setMode('doc'); input.value='Summarize and explain this document simply.'; send(); });
+ 
  sendBtn.addEventListener('click',send);
  input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
  var generator=null, loadingAI=null;
