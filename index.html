@@ -661,6 +661,11 @@ img,canvas,video{max-width:100%}
                 <button type="button" class="dropdown-save-btn" id="btn-install-app" style="padding:11px;">📲 Install App</button>
                 <div class="settings-hint" id="install-app-hint">Install DocuScan on your home screen like a real app.</div>
             </div>
+            <div class="dropdown-input-wrapper" id="settings-visit-row" style="display:none;">
+                <label>Website</label>
+                <a class="dropdown-save-btn" id="btn-visit-site" href="https://ayynan.github.io/ocr-intelligence-platform/" target="_blank" rel="noopener" style="display:block;text-align:center;padding:11px;text-decoration:none;box-sizing:border-box;">🌐 Visit the site</a>
+                <div class="settings-hint">Opens DocuScan in your browser.</div>
+            </div>
             <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
         </div>
     </div>
@@ -2237,7 +2242,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var hint=document.getElementById('install-app-hint');
       if(!row||!btn) return;
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-      if(inApp){ row.style.display='none'; try{localStorage.setItem('docuscan_app_installed','1');}catch(e){} return; }
+      if(inApp){ row.style.display='none'; var visitRow=document.getElementById('settings-visit-row'); if(visitRow) visitRow.style.display='block'; try{localStorage.setItem('docuscan_app_installed','1');}catch(e){} return; }
       var deferredPrompt=null;
       function markInstalled(){
         btn.textContent='✓ Already installed';
@@ -2292,7 +2297,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.4";
+      var APP_VERSION="2026.12.19.5";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
