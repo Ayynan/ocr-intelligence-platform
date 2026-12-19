@@ -618,7 +618,7 @@ img,canvas,video{max-width:100%}
 .settings-subpanel{position:absolute;inset:0;background:var(--bg-surface);transform:translateX(105%);transition:transform .28s ease;z-index:5;display:flex;flex-direction:column;overflow-y:auto}
 .settings-subpanel.open{transform:translateX(0)}
 .settings-subhead{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--border);background:rgba(59,130,246,.08)}
-.settings-back-btn{background:transparent;border:1px solid var(--border);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:0 0 34px}
+.settings-back-btn{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#60a5fa;width:38px;height:38px;border-radius:12px;cursor:pointer;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:all .2s}.settings-back-btn:hover{background:rgba(59,130,246,.25);color:#fff}
 .settings-subbody{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
 .user-settings-dropdown{overflow:hidden!important}
 </style>
@@ -697,7 +697,7 @@ img,canvas,video{max-width:100%}
         </div>
 
         <div class="settings-subpanel" id="settings-account-panel">
-            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-account" aria-label="Back">←</button><strong style="color:#fff;">Account</strong></div>
+            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-account" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><strong style="color:#fff;">Account</strong></div>
             <div class="settings-subbody">
             <div class="dropdown-input-wrapper">
                 <label>Display name</label>
@@ -2371,7 +2371,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.19";
+      var APP_VERSION="2026.12.19.20";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
