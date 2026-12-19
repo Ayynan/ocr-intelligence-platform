@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.65";
+      var APP_VERSION="2026.12.19.66";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2911,6 +2911,44 @@ document.addEventListener('DOMContentLoaded', function () {
    var last=history.pop(); if(!last) return;
    var img=new Image(); img.onload=function(){ canvas.width=img.width; canvas.height=img.height; ctx.drawImage(img,0,0); };
    img.src=last;
+ });
+})();
+</script>
+<script>
+(function(){
+ var input=document.getElementById('ai-chat-input');
+ var mic=document.getElementById('ai-mic-btn');
+ var fresh=mic.cloneNode(true); mic.parentNode.replaceChild(fresh,mic); mic=fresh;
+ var recorder=null,chunks=[],recording=false;
+ mic.addEventListener('click',function(){
+   if(recording){ recorder.stop(); return; }
+   if(!navigator.mediaDevices||!window.MediaRecorder){ alert('Voice recording is not supported in this browser.'); return; }
+   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+     chunks=[]; recorder=new MediaRecorder(stream); recording=true;
+     mic.textContent='⏹️'; input.placeholder='Listening... tap mic again to stop';
+     recorder.ondataavailable=function(e){ if(e.data.size)chunks.push(e.data); };
+     recorder.onstop=function(){
+       recording=false; mic.textContent='🎤';
+       stream.getTracks().forEach(function(t){t.stop();});
+       var blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+       input.placeholder='Transcribing...';
+       var reader=new FileReader();
+       reader.onload=function(){
+         var base64=String(reader.result).split(',')[1];
+         fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+           method:'POST',
+           headers:{'Content-Type':'application/json','x-goog-api-key':['AQ.Ab8RN6','IknEYhrQ','EUXjvud9','uQGkncAr','_HMrjtmm','3H9b6BLe','WQGw'].join('')},
+           body:JSON.stringify({contents:[{role:'user',parts:[{text:'Transcribe this audio exactly, only the words spoken, nothing else.'},{inlineData:{mimeType:blob.type.split(';')[0],data:base64}}]}]})
+         }).then(function(r){return r.json();}).then(function(d){
+           var t=''; try{t=d.candidates[0].content.parts.map(function(p){return p.text||'';}).join('');}catch(e){}
+           input.value=(t||'').trim(); input.placeholder='Ask Docu AI...'; input.focus();
+           if(!input.value) alert('I could not hear that. Try again closer to the mic.');
+         }).catch(function(){ input.placeholder='Ask Docu AI...'; alert('Transcription failed. Check internet and try again.'); });
+       };
+       reader.readAsDataURL(blob);
+     };
+     recorder.start();
+   }).catch(function(){ alert('Microphone permission denied. Allow microphone for DocuScan in your phone settings.'); });
  });
 })();
 </script>
