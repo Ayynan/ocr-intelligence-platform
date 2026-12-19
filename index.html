@@ -598,6 +598,14 @@ img,canvas,video{max-width:100%}
   body.in-app #app-feedback-card{bottom:152px!important}
   body.in-app #install-banner{bottom:92px!important}
 }
+
+/* Settings sidebar */
+#settings-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;opacity:0;pointer-events:none;transition:opacity .25s}
+#settings-backdrop.active{opacity:1;pointer-events:auto}
+.user-settings-dropdown{position:fixed!important;top:0!important;right:0!important;left:auto!important;height:100dvh;width:min(360px,92vw)!important;max-width:92vw!important;border-radius:0!important;border:none!important;border-left:1px solid var(--border)!important;z-index:9999!important;display:flex!important;transform:translateX(105%);transition:transform .28s ease;overflow-y:auto!important;box-shadow:-16px 0 40px rgba(0,0,0,.5)}
+.user-settings-dropdown.active{transform:translateX(0)}
+.settings-close-btn{margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--text-secondary);width:34px;height:34px;flex:0 0 34px;border-radius:50%;cursor:pointer;font-size:1rem}
+.settings-close-btn:hover{color:#fff}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
@@ -639,6 +647,7 @@ img,canvas,video{max-width:100%}
         <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--text-secondary);"></i>
     </div>
     
+    <div id="settings-backdrop"></div>
     <div class="user-settings-dropdown" id="dropdown-settings-panel">
         <div class="settings-head">
             <div class="settings-avatar" id="settings-avatar">G</div>
@@ -646,6 +655,7 @@ img,canvas,video{max-width:100%}
                 <div class="settings-head-name" id="settings-head-name">Guest</div>
                 <div class="settings-head-email" id="settings-head-email">Guest workspace</div>
             </div>
+            <button type="button" class="settings-close-btn" id="btn-close-settings" aria-label="Close settings">✕</button>
         </div>
         <div class="settings-body">
             <div class="dropdown-input-wrapper">
@@ -1190,7 +1200,7 @@ togglePassViewBtn.addEventListener('click', () => {
         // Open/Close user profile dropdown frame
         profileTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            settingsDropdown.classList.toggle('active');
+            settingsDropdown.classList.toggle('active'); document.getElementById('settings-backdrop').classList.toggle('active', settingsDropdown.classList.contains('active'));
             
             const currentFirebaseUser = firebaseAuth.currentUser;
             const displayName = currentFirebaseUser
@@ -1869,7 +1879,8 @@ function downloadTextDataStreamFile(formatType) {
                 fileBlobPayload = new Blob([outputTextPayload], { type: 'text/plain;charset=utf-8' }); 
                 fileExtensionName = 'extracted-text.txt';
             } else if (formatType === 'doc') {
-                const htmlWrappedDocumentPayload = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><title>DocuScan AI Export</title><style>body { font-family: Arial; line-height: 1.6; }</style></head><body>${outputTextPayload.replace(/\n/g, '<br>')}</body></html>`;
+                const htmlWrappedDocumentPayload = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><title>DocuScan AI Export</title><style>body { font-family: Arial; line-height: 1.6; }</style></head><body>${outputTextPayload.replace(/\n/g, '<br>')}<script>(function(){var d=document.getElementById('dropdown-settings-panel'),b=document.getElementById('settings-backdrop');function close(){d.classList.remove('active');b.classList.remove('active');}b.addEventListener('click',close);var c=document.getElementById('btn-close-settings');if(c)c.addEventListener('click',close);new MutationObserver(function(){b.classList.toggle('active',d.classList.contains('active'));}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
+</body></html>`;
                 fileBlobPayload = new Blob(['\ufeff' + htmlWrappedDocumentPayload], { type: 'application/msword' }); 
                 fileExtensionName = 'extracted-text.doc';
             }
@@ -2338,7 +2349,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.15";
+      var APP_VERSION="2026.12.19.16";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
