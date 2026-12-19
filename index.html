@@ -589,19 +589,20 @@ img,canvas,video{max-width:100%}
 }
     
 @media (max-width:700px){
-  body{padding-bottom:92px}
-  header{flex-wrap:nowrap}
-  .nav-links{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(9,13,22,.96);border-top:1px solid var(--border);backdrop-filter:blur(12px);box-sizing:border-box}
-  .nav-links .nav-btn{flex-direction:column;gap:3px;padding:8px 2px;font-size:.68rem;border-radius:10px;justify-content:center;min-width:0}
-  .nav-links .nav-btn i{font-size:1.05rem}
-  #feedback-toggle-btn{bottom:92px!important}
-  #app-feedback-card{bottom:152px!important}
-  #install-banner{bottom:92px!important}
+  body.in-app{padding-bottom:92px}
+  body.in-app header{flex-wrap:nowrap}
+  body.in-app .nav-links{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(9,13,22,.96);border-top:1px solid var(--border);backdrop-filter:blur(12px);box-sizing:border-box}
+  body.in-app .nav-links .nav-btn{flex-direction:column;gap:3px;padding:8px 2px;font-size:.68rem;border-radius:10px;justify-content:center;min-width:0}
+  body.in-app .nav-links .nav-btn i{font-size:1.05rem}
+  body.in-app #feedback-toggle-btn{bottom:92px!important}
+  body.in-app #app-feedback-card{bottom:152px!important}
+  body.in-app #install-banner{bottom:92px!important}
 }
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
 <body class="logged-out">
+<script>if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
 
     <header>
             <div class="logo-area">
@@ -2337,7 +2338,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.10";
+      var APP_VERSION="2026.12.19.11";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
