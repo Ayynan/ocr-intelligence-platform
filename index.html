@@ -622,6 +622,7 @@ img,canvas,video{max-width:100%}
 .settings-subbody{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
 .user-settings-dropdown{overflow:hidden!important}
 html:has(body.in-app){overscroll-behavior-y:none}body.in-app{overscroll-behavior-y:none;overscroll-behavior:none}
+body:has(.user-settings-dropdown.active){overflow:hidden!important;touch-action:none}body:has(.user-settings-dropdown.active) .user-settings-dropdown,body:has(.user-settings-dropdown.active) .settings-subpanel{touch-action:pan-y}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
@@ -2381,7 +2382,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.26";
+      var APP_VERSION="2026.12.19.27";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       document.body.style.overscrollBehavior='none';
