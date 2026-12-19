@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.47";
+      var APP_VERSION="2026.12.19.48";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2543,6 +2543,10 @@ document.addEventListener('DOMContentLoaded', function () {
    var q=input.value.trim(); if(!q) return;
    input.value='';
    histories[mode].push({role:'user',content:q}); render();
+   var downloaded=false; try{downloaded=localStorage.getItem('docuscan_ai_downloaded_qwen')==='1';}catch(e){}
+   if(!downloaded && !generator){
+     histories[mode].push({role:'assistant',content:'The AI is optional and not downloaded yet, so I will not download it automatically. If you want it, tap "Download offline AI" above or in Settings → AI (one time, ~500 MB, use Wi-Fi). The rest of DocuScan works without it.'}); render(); return;
+   }
    var typing=bubble('Thinking...',false); box.appendChild(typing); box.scrollTop=box.scrollHeight;
    sendBtn.disabled=true; sendBtn.textContent='...';
    var msgs=[{role:'system',content:systemPrompt()}].concat(histories[mode].slice(-6));
@@ -2577,7 +2581,7 @@ document.addEventListener('DOMContentLoaded', function () {
  }
  function askOfflineAI(msgs){
    return loadOfflineAI().then(function(gen){
-     return gen(msgs,{max_new_tokens:220,temperature:0.7,do_sample:true});
+     return gen(msgs,{max_new_tokens:120,temperature:0.7,do_sample:true});
    }).then(function(out){
      var txt='';
      try{ txt=out[0].generated_text[out[0].generated_text.length-1].content; }catch(e){ txt=String(out[0].generated_text||''); }
