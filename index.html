@@ -679,7 +679,6 @@ html:has(body.in-app){overscroll-behavior-y:none}
         <div class="settings-body">
             <button type="button" class="settings-menu-row" id="btn-open-account"><i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i> Account <span class="chev">›</span></button>
             <button type="button" class="settings-menu-row" id="btn-open-updates" style="display:none;"><i class="fa-solid fa-rotate" style="color:var(--primary);font-size:1.1rem;"></i> Updates <span class="chev">›</span></button>
-            <button type="button" class="settings-menu-row" id="btn-open-ai-settings"><i class="fa-solid fa-robot" style="color:var(--primary);font-size:1.1rem;"></i> AI <span class="chev">›</span></button>
             <div class="settings-divider"></div>
             <div class="settings-section-title">Preferences</div>
             <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
@@ -730,15 +729,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
                 <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;">⬇️ Update now</button>
             </div>
         </div>
-        <div class="settings-subpanel" id="settings-ai-panel">
-            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-ai-settings" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><strong style="color:#fff;">AI</strong></div>
-            <div class="settings-subbody">
-                <div class="settings-section-title">Offline AI models</div>
-                <div id="ai-model-list" style="display:flex;flex-direction:column;gap:12px;"></div>
-                <div class="settings-hint">Downloaded models work without internet. Deleting frees space on this device.</div>
-            </div>
-        </div>
-                </div>
+                        </div>
 </div>
         </header>
 
@@ -982,7 +973,6 @@ html:has(body.in-app){overscroll-behavior-y:none}
             <button type="button" id="ai-mode-doc" style="flex:1;padding:12px;border-radius:12px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">📄 Document AI</button>
             <button type="button" id="ai-mode-general" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">💬 General AI</button>
         </div>
-        <button type="button" id="ai-download-btn" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(59,130,246,.5);background:rgba(59,130,246,.12);color:#93c5fd;font-weight:700;cursor:pointer;margin-bottom:10px;">⬇️ Download offline AI — optional (one time, ~500 MB, use Wi-Fi)</button>
         <div id="ai-doc-status" style="color:#94a3b8;font-size:.85rem;margin-bottom:10px;text-align:center;"></div>
         <div id="ai-chat-box" style="display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:52vh;overflow-y:auto;padding:14px;background:rgba(15,23,42,.6);border:1px solid var(--border);border-radius:14px;box-sizing:border-box;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
@@ -2406,7 +2396,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.52";
+      var APP_VERSION="2026.12.19.53";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2546,12 +2536,11 @@ document.addEventListener('DOMContentLoaded', function () {
    var typing=bubble('Thinking...',false); box.appendChild(typing); box.scrollTop=box.scrollHeight;
    sendBtn.disabled=true; sendBtn.textContent='...';
    var msgs=[{role:'system',content:systemPrompt()}].concat(histories[mode].slice(-6));
-   var downloaded=false; try{downloaded=localStorage.getItem('docuscan_ai_downloaded_qwen')==='1';}catch(e){}
-   var ask=(downloaded||generator)?askOfflineAI(msgs):askOnlineAI(msgs);
+   var ask=askOnlineAI(msgs);
    ask.then(function(answer){
      histories[mode].push({role:'assistant',content:answer}); render();
    }).catch(function(err){
-     histories[mode].push({role:'assistant',content:'Sorry, the online AI is busy or you have no internet. Try again in a moment, or download the optional offline AI above to chat without internet.'}); render();
+     histories[mode].push({role:'assistant',content:'Sorry, I could not reach the AI. Check your internet and try again in a moment.'}); render();
    })
    .then(function(){ sendBtn.disabled=false; sendBtn.textContent='Send'; refreshStatus(); });
  }
@@ -2560,32 +2549,6 @@ document.addEventListener('DOMContentLoaded', function () {
  
  sendBtn.addEventListener('click',send);
  input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
- var generator=null, loadingAI=null;
- var dlBtn=document.getElementById('ai-download-btn');
- function loadOfflineAI(){
-   if(generator) return Promise.resolve(generator);
-   if(loadingAI) return loadingAI;
-   dlBtn.disabled=true; dlBtn.textContent='Downloading offline AI... 0%';
-   loadingAI=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm').then(function(mod){
-     return mod.pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',progress_callback:function(pr){
-       if(pr&&pr.status==='progress'&&pr.progress){ dlBtn.textContent='Downloading offline AI... '+Math.round(pr.progress)+'%'; }
-     }});
-   }).then(function(gen){
-     generator=gen; dlBtn.textContent='✓ Offline AI ready — works without internet'; dlBtn.disabled=true;
-     try{localStorage.setItem('docuscan_ai_downloaded_qwen','1');}catch(e){}
-     return gen;
-   }).catch(function(err){ loadingAI=null; dlBtn.disabled=false; dlBtn.textContent='⬇️ Download offline AI — optional (one time, ~500 MB, use Wi-Fi)'; throw err; });
-   return loadingAI;
- }
- function askOfflineAI(msgs){
-   return loadOfflineAI().then(function(gen){
-     return gen(msgs,{max_new_tokens:120,temperature:0.7,do_sample:true});
-   }).then(function(out){
-     var txt='';
-     try{ txt=out[0].generated_text[out[0].generated_text.length-1].content; }catch(e){ txt=String(out[0].generated_text||''); }
-     return (txt||'').trim()||'Sorry, I could not think of an answer. Try asking differently.';
-   });
- }
  function askOnlineAI(msgs){
    var contents=msgs.slice(1).map(function(m){ return {role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}; });
    return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
@@ -2604,76 +2567,6 @@ document.addEventListener('DOMContentLoaded', function () {
  try{ if(localStorage.getItem('docuscan_ai_downloaded_qwen')==='1') dlBtn.textContent='✓ Offline AI downloaded — tap Send to load it'; }catch(e){}
  setMode('doc');
  setInterval(refreshStatus,3000);
-})();
-</script>
-<script>
-(function(){
- var models=[
-  {id:'onnx-community/Qwen2.5-0.5B-Instruct',name:'Smart AI (Qwen2.5)',size:'~500 MB',key:'docuscan_ai_downloaded_qwen',current:true}
- ];
- var panel=document.getElementById('settings-ai-panel');
- var list=document.getElementById('ai-model-list');
- function cacheUrls(){
-   if(!('caches' in window)) return Promise.resolve([]);
-   return caches.keys().then(function(names){
-     return Promise.all(names.map(function(n){ return caches.open(n).then(function(c){ return c.keys().then(function(reqs){ return reqs.map(function(r){return {cache:n,url:r.url};}); }); }); }));
-   }).then(function(all){ return [].concat.apply([],all); });
- }
- function render(){
-   list.innerHTML='<div class="settings-hint">Checking...</div>';
-   cacheUrls().then(function(entries){
-     list.innerHTML='';
-     models.forEach(function(m){
-       var found=entries.some(function(e){ return e.url.indexOf(m.id)!==-1; });
-       var flag=false; try{flag=localStorage.getItem(m.key)==='1';}catch(e){}
-       var downloaded=found&&flag;
-       var card=document.createElement('div');
-       card.style.cssText='border:1px solid var(--border);border-radius:12px;padding:14px;background:rgba(59,130,246,.06);';
-       card.innerHTML='<div style="color:#fff;font-weight:700;">'+m.name+(m.current?' <span style="color:#60a5fa;font-size:.75rem;">• CURRENT</span>':'')+'</div>'+
-        '<div class="settings-hint" style="margin-top:4px;">'+m.size+' • '+(downloaded?'<span style="color:#4ade80;">✓ Downloaded</span>':'<span style="color:#94a3b8;">Not downloaded</span>')+'</div>';
-       if(downloaded){
-         var del=document.createElement('button');
-         del.type='button'; del.textContent='🗑️ Delete';
-         del.style.cssText='margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(248,113,113,.5);background:transparent;color:#f87171;font-weight:700;cursor:pointer;';
-         del.addEventListener('click',function(){
-           if(!confirm('Delete '+m.name+' from this device? You can download it again later.')) return;
-           del.disabled=true; del.textContent='Deleting...';
-           cacheUrls().then(function(ents){
-             var jobs=ents.filter(function(e){return e.url.indexOf(m.id)!==-1;}).map(function(e){
-               return caches.open(e.cache).then(function(c){ return c.delete(e.url); });
-             });
-             return Promise.all(jobs);
-           }).then(function(){
-             try{localStorage.removeItem(m.key);}catch(e){}
-             render();
-           });
-         });
-         card.appendChild(del);
-       } else {
-         var dl=document.createElement('button');
-         dl.type='button'; dl.textContent='⬇️ Download (optional, '+m.size+')';
-         dl.style.cssText='margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(59,130,246,.5);background:rgba(59,130,246,.12);color:#93c5fd;font-weight:700;cursor:pointer;';
-         dl.addEventListener('click',function(){
-           dl.disabled=true; dl.textContent='Downloading... 0%';
-           import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm').then(function(mod){
-             return mod.pipeline('text-generation',m.id,{dtype:'q4',progress_callback:function(p){ if(p&&p.status==='progress'&&p.progress!=null){ dl.textContent='Downloading... '+Math.round(p.progress)+'%'; } }});
-           }).then(function(){
-             try{localStorage.setItem(m.key,'1');}catch(e){}
-             render();
-           }).catch(function(){
-             dl.disabled=false; dl.textContent='⬇️ Download failed — tap to retry';
-           });
-         });
-         card.appendChild(dl);
-       }
-       list.appendChild(card);
-     });
-   });
- }
- document.getElementById('btn-open-ai-settings').addEventListener('click',function(){ panel.classList.add('open'); render(); });
- document.getElementById('btn-close-ai-settings').addEventListener('click',function(){ panel.classList.remove('open'); });
- var d=document.getElementById('dropdown-settings-panel');
- new MutationObserver(function(){ if(!d.classList.contains('active')) panel.classList.remove('open'); }).observe(d,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
