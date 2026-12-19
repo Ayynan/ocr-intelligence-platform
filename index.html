@@ -970,6 +970,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
         </div>
         <div style="display:flex;gap:8px;margin-bottom:14px;">
             <button type="button" id="ai-mode-doc" style="flex:1;padding:12px;border-radius:12px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">📄 Document AI</button>
+            <button type="button" id="ai-mode-summary" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">📝 Summarize</button>
             <button type="button" id="ai-mode-general" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">💬 General AI</button>
         </div>
         <div id="ai-doc-status" style="color:#94a3b8;font-size:.85rem;margin-bottom:10px;text-align:center;"></div>
@@ -2395,7 +2396,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.36";
+      var APP_VERSION="2026.12.19.37";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2482,22 +2483,25 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 (function(){
  var mode='doc';
- var histories={doc:[],general:[]};
+ var histories={doc:[],general:[],summary:[]};
  var box=document.getElementById('ai-chat-box');
  var input=document.getElementById('ai-chat-input');
  var sendBtn=document.getElementById('ai-chat-send');
  var docBtn=document.getElementById('ai-mode-doc');
  var genBtn=document.getElementById('ai-mode-general');
+ var sumBtn=document.getElementById('ai-mode-summary');
  var status=document.getElementById('ai-doc-status');
  function docText(){ var o=document.getElementById('output'); return o?o.value.trim():''; }
  function refreshStatus(){
    if(mode==='doc'){ var t=docText(); status.textContent=t?('📄 Using your extracted document ('+t.split(/\s+/).length+' words)'):'📄 No document yet — extract text first, or switch to General AI.'; }
+   else if(mode==='summary'){ var t2=docText(); status.textContent=t2?('📝 Ready to summarize your document ('+t2.split(/\s+/).length+' words). Tap Summarize below or ask.'):'📝 No document yet — extract text first.'; }
    else status.textContent='💬 Chat about anything.';
  }
  function setMode(m){
    mode=m;
    docBtn.style.background=m==='doc'?'#3b82f6':'transparent'; docBtn.style.color=m==='doc'?'#fff':'#cbd5e1'; docBtn.style.borderColor=m==='doc'?'#3b82f6':'var(--border)';
    genBtn.style.background=m==='general'?'#3b82f6':'transparent'; genBtn.style.color=m==='general'?'#fff':'#cbd5e1'; genBtn.style.borderColor=m==='general'?'#3b82f6':'var(--border)';
+   sumBtn.style.background=m==='summary'?'#3b82f6':'transparent'; sumBtn.style.color=m==='summary'?'#fff':'#cbd5e1'; sumBtn.style.borderColor=m==='summary'?'#3b82f6':'var(--border)';
    render(); refreshStatus();
  }
  function bubble(text,me){
@@ -2508,13 +2512,17 @@ document.addEventListener('DOMContentLoaded', function () {
  function render(){
    box.innerHTML='';
    if(!histories[mode].length){
-     box.appendChild(bubble(mode==='doc'?'Hi! I\'m your Document AI. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':'Hi! I\'m your AI assistant. Ask me anything — homework, ideas, explanations, writing help, you name it.',false));
+     box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':'Hi! I\'m your AI assistant. Ask me anything — homework, ideas, explanations, writing help, you name it.',false));
    }
    histories[mode].forEach(function(m){ box.appendChild(bubble(m.content,m.role==='user')); });
    box.scrollTop=box.scrollHeight;
  }
  function systemPrompt(){
    var base='You are Everest, the friendly AI assistant inside DocuScan AI Pro, built by Ayynan. Be warm, helpful, clear and a bit playful. Use simple English unless the user writes in another language, then reply in their language. Keep answers useful and not too long.';
+   if(mode==='summary'){
+     var ts=docText();
+     return base+' You summarize and explain the user\'s document in simple, clear language. Give a short summary first, then key points as a list, then explain any hard words simply. Document text:\n---\n'+(ts?ts.slice(0,12000):'(no document extracted yet)')+'\n---';
+   }
    if(mode==='doc'){
      var t=docText();
      return base+' You answer questions about the user\'s document. If the answer is not in the document, say so honestly. Document text:\n---\n'+(t?t.slice(0,12000):'(no document extracted yet)')+'\n---';
@@ -2540,6 +2548,7 @@ document.addEventListener('DOMContentLoaded', function () {
  }
  docBtn.addEventListener('click',function(){setMode('doc');});
  genBtn.addEventListener('click',function(){setMode('general');});
+ sumBtn.addEventListener('click',function(){setMode('summary');});
  sendBtn.addEventListener('click',send);
  input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
  setMode('doc');
