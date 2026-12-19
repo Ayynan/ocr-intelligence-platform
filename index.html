@@ -606,6 +606,11 @@ img,canvas,video{max-width:100%}
 .user-settings-dropdown.active{transform:translateX(0)}
 .settings-close-btn{margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--text-secondary);width:34px;height:34px;flex:0 0 34px;border-radius:50%;cursor:pointer;font-size:1rem}
 .settings-close-btn:hover{color:#fff}
+
+.settings-section-title{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);margin:10px 0 2px}
+.settings-section-title:first-child{margin-top:0}
+.settings-body{flex:1}
+#btn-delete-account{margin-top:auto}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
@@ -658,6 +663,7 @@ img,canvas,video{max-width:100%}
             <button type="button" class="settings-close-btn" id="btn-close-settings" aria-label="Close settings">✕</button>
         </div>
         <div class="settings-body">
+            <div class="settings-section-title">Account</div>
             <div class="dropdown-input-wrapper">
                 <label>Display name</label>
                 <input type="text" id="settings-username-field" class="dropdown-field" placeholder="Your name" autocomplete="name">
@@ -672,7 +678,9 @@ img,canvas,video{max-width:100%}
                 <div class="settings-hint">We'll email you a secure link to set a new password.</div>
             </div>
             <div class="settings-msg" id="settings-msg"></div>
+            <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
             <div class="settings-divider"></div>
+            <div class="settings-section-title">Preferences</div>
             <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
                 <span style="font-size: 0.85rem; color: var(--text-secondary);">Image enhancer</span>
                 <label class="switch" style="transform: scale(0.85);">
@@ -680,17 +688,16 @@ img,canvas,video{max-width:100%}
                     <span class="slider"></span>
                 </label>
             </div>
+            <div class="settings-divider"></div>
+            <div class="settings-section-title">Website &amp; App</div>
             <div class="dropdown-input-wrapper" id="settings-app-row">
-                <label>App</label>
                 <button type="button" class="dropdown-save-btn" id="btn-install-app" style="padding:11px;">📲 Install App</button>
                 <div class="settings-hint" id="install-app-hint">Install DocuScan on your home screen like a real app.</div>
             </div>
             <div class="dropdown-input-wrapper" id="settings-visit-row" style="display:none;">
-                <label>Website</label>
                 <a class="dropdown-save-btn" id="btn-visit-site" href="https://ayynan.github.io/ocr-intelligence-platform/" target="_blank" rel="noopener" style="display:block;text-align:center;padding:11px;text-decoration:none;box-sizing:border-box;">🌐 Visit the site</a>
                 <div class="settings-hint">Opens DocuScan in your browser.</div>
             </div>
-            <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
             <button type="button" class="dropdown-delete-btn" id="btn-delete-account" style="display:none;"><i class="fa-solid fa-trash"></i> Delete account</button>
         </div>
     </div>
@@ -2348,7 +2355,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.17";
+      var APP_VERSION="2026.12.19.18";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
