@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.50";
+      var APP_VERSION="2026.12.19.51";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2615,8 +2615,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 (function(){
  var models=[
-  {id:'onnx-community/Qwen2.5-0.5B-Instruct',name:'Smart AI (Qwen2.5)',size:'~500 MB',key:'docuscan_ai_downloaded_qwen',current:true},
-  {id:'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA',name:'Small AI (SmolLM2)',size:'~130 MB',key:'docuscan_ai_downloaded',current:false}
+  {id:'onnx-community/Qwen2.5-0.5B-Instruct',name:'Smart AI (Qwen2.5)',size:'~500 MB',key:'docuscan_ai_downloaded_qwen',current:true}
  ];
  var panel=document.getElementById('settings-ai-panel');
  var list=document.getElementById('ai-model-list');
