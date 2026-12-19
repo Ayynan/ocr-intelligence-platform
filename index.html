@@ -2292,7 +2292,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.2";
+      var APP_VERSION="2026.12.19.3";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
@@ -2356,7 +2356,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
       function showBanner(){
-        if(!flag('docuscan_app_installed')&&!flag('docuscan_install_banner_closed')) banner.style.display='block';
+        if(document.body.classList.contains('logged-in')&&!flag('docuscan_app_installed')&&!flag('docuscan_install_banner_closed')) banner.style.display='block';
       }
       window.addEventListener('load',function(){ setTimeout(showBanner,2000); });
       var guestBtn=document.getElementById('btn-action-guest');
