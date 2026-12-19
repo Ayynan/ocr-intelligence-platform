@@ -973,6 +973,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
             <button type="button" id="ai-mode-summary" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">📝 Summarize</button>
             <button type="button" id="ai-mode-general" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">💬 General AI</button>
         </div>
+        <button type="button" id="ai-download-btn" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(59,130,246,.5);background:rgba(59,130,246,.12);color:#93c5fd;font-weight:700;cursor:pointer;margin-bottom:10px;">⬇️ Download offline AI (one time, ~130 MB, use Wi-Fi)</button>
         <div id="ai-doc-status" style="color:#94a3b8;font-size:.85rem;margin-bottom:10px;text-align:center;"></div>
         <div id="ai-chat-box" style="display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:52vh;overflow-y:auto;padding:14px;background:rgba(15,23,42,.6);border:1px solid var(--border);border-radius:14px;box-sizing:border-box;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
@@ -2396,7 +2397,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.37";
+      var APP_VERSION="2026.12.19.38";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2535,15 +2536,12 @@ document.addEventListener('DOMContentLoaded', function () {
    histories[mode].push({role:'user',content:q}); render();
    var typing=bubble('Thinking...',false); box.appendChild(typing); box.scrollTop=box.scrollHeight;
    sendBtn.disabled=true; sendBtn.textContent='...';
-   var msgs=[{role:'system',content:systemPrompt()}].concat(histories[mode].slice(-10));
-   fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:'openai'})})
-   .then(function(r){return r.text();})
-   .then(function(txt){
-     var answer=(txt||'').trim();
-     if(!answer||answer.indexOf('<!DOCTYPE')===0) answer='Sorry, the AI service is busy right now. Please try again in a moment.';
+   var msgs=[{role:'system',content:systemPrompt()}].concat(histories[mode].slice(-6));
+   askOfflineAI(msgs).then(function(answer){
      histories[mode].push({role:'assistant',content:answer}); render();
+   }).catch(function(err){
+     histories[mode].push({role:'assistant',content:'Offline AI is not ready yet. Tap "Download offline AI" above first (needs internet once), then I can chat with no internet.'}); render();
    })
-   .catch(function(){ histories[mode].push({role:'assistant',content:'Sorry, I could not reach the AI service. Check your internet and try again.'}); render(); })
    .then(function(){ sendBtn.disabled=false; sendBtn.textContent='Send'; refreshStatus(); });
  }
  docBtn.addEventListener('click',function(){setMode('doc');});
@@ -2551,6 +2549,34 @@ document.addEventListener('DOMContentLoaded', function () {
  sumBtn.addEventListener('click',function(){setMode('summary');});
  sendBtn.addEventListener('click',send);
  input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+ var generator=null, loadingAI=null;
+ var dlBtn=document.getElementById('ai-download-btn');
+ function loadOfflineAI(){
+   if(generator) return Promise.resolve(generator);
+   if(loadingAI) return loadingAI;
+   dlBtn.disabled=true; dlBtn.textContent='Downloading offline AI... 0%';
+   loadingAI=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm').then(function(mod){
+     return mod.pipeline('text-generation','onnx-community/SmolLM2-135M-Instruct-ONNX-MHA',{dtype:'q4',progress_callback:function(pr){
+       if(pr&&pr.status==='progress'&&pr.progress){ dlBtn.textContent='Downloading offline AI... '+Math.round(pr.progress)+'%'; }
+     }});
+   }).then(function(gen){
+     generator=gen; dlBtn.textContent='✓ Offline AI ready — works without internet'; dlBtn.disabled=true;
+     try{localStorage.setItem('docuscan_ai_downloaded','1');}catch(e){}
+     return gen;
+   }).catch(function(err){ loadingAI=null; dlBtn.disabled=false; dlBtn.textContent='⬇️ Download offline AI (one time, ~130 MB, use Wi-Fi)'; throw err; });
+   return loadingAI;
+ }
+ function askOfflineAI(msgs){
+   return loadOfflineAI().then(function(gen){
+     return gen(msgs,{max_new_tokens:220,temperature:0.7,do_sample:true});
+   }).then(function(out){
+     var txt='';
+     try{ txt=out[0].generated_text[out[0].generated_text.length-1].content; }catch(e){ txt=String(out[0].generated_text||''); }
+     return (txt||'').trim()||'Sorry, I could not think of an answer. Try asking differently.';
+   });
+ }
+ dlBtn.addEventListener('click',function(){ loadOfflineAI().catch(function(){}); });
+ try{ if(localStorage.getItem('docuscan_ai_downloaded')==='1') dlBtn.textContent='✓ Offline AI downloaded — tap Send to load it'; }catch(e){}
  setMode('doc');
  setInterval(refreshStatus,3000);
 })();
