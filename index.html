@@ -611,6 +611,16 @@ img,canvas,video{max-width:100%}
 .settings-section-title:first-child{margin-top:0}
 .settings-body{flex:1}
 #btn-delete-account{margin-top:auto}
+
+.settings-menu-row{width:100%;display:flex;align-items:center;gap:12px;background:rgba(59,130,246,.07);border:1px solid var(--border);color:#fff;padding:14px;border-radius:12px;cursor:pointer;font-weight:600;font-size:.95rem;box-sizing:border-box;text-align:left}
+.settings-menu-row:hover{background:rgba(59,130,246,.14)}
+.settings-menu-row .chev{margin-left:auto;color:var(--text-secondary)}
+.settings-subpanel{position:absolute;inset:0;background:var(--bg-surface);transform:translateX(105%);transition:transform .28s ease;z-index:5;display:flex;flex-direction:column;overflow-y:auto}
+.settings-subpanel.open{transform:translateX(0)}
+.settings-subhead{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--border);background:rgba(59,130,246,.08)}
+.settings-back-btn{background:transparent;border:1px solid var(--border);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:0 0 34px}
+.settings-subbody{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.user-settings-dropdown{overflow:hidden!important}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
@@ -663,22 +673,7 @@ img,canvas,video{max-width:100%}
             <button type="button" class="settings-close-btn" id="btn-close-settings" aria-label="Close settings">✕</button>
         </div>
         <div class="settings-body">
-            <div class="settings-section-title">Account</div>
-            <div class="dropdown-input-wrapper">
-                <label>Display name</label>
-                <input type="text" id="settings-username-field" class="dropdown-field" placeholder="Your name" autocomplete="name">
-            </div>
-            <div class="dropdown-input-wrapper">
-                <label>Email</label>
-                <input type="email" id="settings-email-field" class="dropdown-field" placeholder="you@example.com" readonly>
-            </div>
-            <div class="dropdown-input-wrapper" id="settings-password-row">
-                <label>Password</label>
-                <button type="button" class="dropdown-save-btn" id="btn-change-password" style="padding:11px;">Change password</button>
-                <div class="settings-hint">We'll email you a secure link to set a new password.</div>
-            </div>
-            <div class="settings-msg" id="settings-msg"></div>
-            <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+            <button type="button" class="settings-menu-row" id="btn-open-account"><i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i> Account <span class="chev">›</span></button>
             <div class="settings-divider"></div>
             <div class="settings-section-title">Preferences</div>
             <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
@@ -700,7 +695,28 @@ img,canvas,video{max-width:100%}
             </div>
             <button type="button" class="dropdown-delete-btn" id="btn-delete-account" style="display:none;"><i class="fa-solid fa-trash"></i> Delete account</button>
         </div>
-    </div>
+
+        <div class="settings-subpanel" id="settings-account-panel">
+            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-account" aria-label="Back">←</button><strong style="color:#fff;">Account</strong></div>
+            <div class="settings-subbody">
+            <div class="dropdown-input-wrapper">
+                <label>Display name</label>
+                <input type="text" id="settings-username-field" class="dropdown-field" placeholder="Your name" autocomplete="name">
+            </div>
+            <div class="dropdown-input-wrapper">
+                <label>Email</label>
+                <input type="email" id="settings-email-field" class="dropdown-field" placeholder="you@example.com" readonly>
+            </div>
+            <div class="dropdown-input-wrapper" id="settings-password-row">
+                <label>Password</label>
+                <button type="button" class="dropdown-save-btn" id="btn-change-password" style="padding:11px;">Change password</button>
+                <div class="settings-hint">We'll email you a secure link to set a new password.</div>
+            </div>
+            <div class="settings-msg" id="settings-msg"></div>
+            <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+                        </div>
+        </div>
+        </div>
 </div>
         </header>
 
@@ -2355,7 +2371,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.18";
+      var APP_VERSION="2026.12.19.19";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
@@ -2428,5 +2444,6 @@ document.addEventListener('DOMContentLoaded', function () {
     })();
     </script>
 <script>(function(){var d=document.getElementById('dropdown-settings-panel'),b=document.getElementById('settings-backdrop');function close(){d.classList.remove('active');b.classList.remove('active');}b.addEventListener('click',close);var c=document.getElementById('btn-close-settings');if(c)c.addEventListener('click',close);new MutationObserver(function(){b.classList.toggle('active',d.classList.contains('active'));}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
+<script>(function(){var panel=document.getElementById('settings-account-panel');document.getElementById('btn-open-account').addEventListener('click',function(){panel.classList.add('open');});document.getElementById('btn-close-account').addEventListener('click',function(){panel.classList.remove('open');});var d=document.getElementById('dropdown-settings-panel');new MutationObserver(function(){if(!d.classList.contains('active'))panel.classList.remove('open');}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
