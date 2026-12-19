@@ -2453,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.79";
+      var APP_VERSION="2026.12.19.80";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2954,7 +2954,7 @@ document.addEventListener('DOMContentLoaded', function () {
    if(!navigator.mediaDevices||!window.MediaRecorder){ alert('Voice recording is not supported in this browser.'); return; }
    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
      chunks=[]; recorder=new MediaRecorder(stream); recording=true;
-     mic.textContent='⏹️'; input.placeholder='Listening... tap mic again to stop';
+     mic.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'; mic.style.color='#f87171'; input.placeholder='Listening... tap mic again to stop';
      recorder.ondataavailable=function(e){ if(e.data.size)chunks.push(e.data); };
      recorder.onstop=function(){
        recording=false; mic.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>';
