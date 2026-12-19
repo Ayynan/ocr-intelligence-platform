@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.61";
+      var APP_VERSION="2026.12.19.62";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2708,35 +2708,6 @@ document.addEventListener('DOMContentLoaded', function () {
    rec.onerror=function(){ mic.textContent='🎤'; };
    rec.start();
  });
- // Attach image -> ask AI about it
- var file=document.getElementById('ai-attach-file');
- document.getElementById('ai-attach-btn').addEventListener('click',function(){ file.click(); });
- file.addEventListener('change',function(){
-   var f=file.files[0]; if(!f) return;
-   var q=input.value.trim()||'Describe this image and read any text in it.';
-   input.value='';
-   var reader=new FileReader();
-   reader.onload=function(){
-     var base64=String(reader.result).split(',')[1];
-     var mode=window.__aiMode();
-     window.__aiHistories[mode].push({role:'user',content:'🖼️ '+f.name+' — '+q});
-     window.__aiRender();
-     fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
-       method:'POST',
-       headers:{'Content-Type':'application/json','x-goog-api-key':['AQ.Ab8RN6','IknEYhrQ','EUXjvud9','uQGkncAr','_HMrjtmm','3H9b6BLe','WQGw'].join('')},
-       body:JSON.stringify({contents:[{role:'user',parts:[{text:q},{inlineData:{mimeType:f.type,data:base64}}]}]})
-     }).then(function(r){return r.json();}).then(function(d){
-       var t=''; try{t=d.candidates[0].content.parts.map(function(p){return p.text||'';}).join('');}catch(e){}
-       window.__aiHistories[mode].push({role:'assistant',content:(t||'Sorry, I could not read that image.').trim()});
-       window.__aiRender(); if(window.__aiSaveChat)window.__aiSaveChat();
-     }).catch(function(){
-       window.__aiHistories[mode].push({role:'assistant',content:'Sorry, I could not reach the AI. Check your internet and try again.'});
-       window.__aiRender();
-     });
-   };
-   reader.readAsDataURL(f);
-   file.value='';
- });
 })();
 </script>
 <script>
@@ -2757,55 +2728,6 @@ document.addEventListener('DOMContentLoaded', function () {
  document.getElementById('ai-version-doc').addEventListener('click',function(){ window.__aiSetMode('doc'); menu.style.display='none'; mark(); });
  document.getElementById('ai-version-general').addEventListener('click',function(){ window.__aiSetMode('general'); menu.style.display='none'; mark(); });
  mark();
-})();
-</script>
-<script>
-(function(){
- var pending=null;
- var file=document.getElementById('ai-attach-file');
- var preview=document.getElementById('ai-image-preview');
- var input=document.getElementById('ai-chat-input');
- // replace old instant-send behavior: clone file input to drop old listener
- var fresh=file.cloneNode(); file.parentNode.replaceChild(fresh,file); file=fresh;
- document.getElementById('ai-attach-btn').addEventListener('click',function(){ file.click(); });
- file.addEventListener('change',function(){
-   var f=file.files[0]; if(!f) return;
-   var reader=new FileReader();
-   reader.onload=function(){
-     pending={name:f.name,type:f.type,data:String(reader.result).split(',')[1]};
-     document.getElementById('ai-preview-img').src=reader.result;
-     document.getElementById('ai-preview-name').textContent=f.name;
-     preview.style.display='flex';
-     input.placeholder='Ask about this image...';
-     input.focus();
-   };
-   reader.readAsDataURL(f); file.value='';
- });
- document.getElementById('ai-preview-remove').addEventListener('click',function(){
-   pending=null; preview.style.display='none'; input.placeholder='Ask Docu AI...';
- });
- document.getElementById('ai-chat-send').addEventListener('click',function(e){
-   if(!pending) return;
-   e.stopImmediatePropagation(); e.preventDefault();
-   var q=input.value.trim()||'Describe this image and read any text in it.';
-   input.value=''; input.placeholder='Ask Docu AI...';
-   var img=pending; pending=null; preview.style.display='none';
-   var mode=window.__aiMode();
-   window.__aiHistories[mode].push({role:'user',content:'🖼️ '+img.name+' — '+q});
-   window.__aiRender();
-   fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
-     method:'POST',
-     headers:{'Content-Type':'application/json','x-goog-api-key':['AQ.Ab8RN6','IknEYhrQ','EUXjvud9','uQGkncAr','_HMrjtmm','3H9b6BLe','WQGw'].join('')},
-     body:JSON.stringify({contents:[{role:'user',parts:[{text:q},{inlineData:{mimeType:img.type,data:img.data}}]}]})
-   }).then(function(r){return r.json();}).then(function(d){
-     var t=''; try{t=d.candidates[0].content.parts.map(function(p){return p.text||'';}).join('');}catch(e){}
-     window.__aiHistories[mode].push({role:'assistant',content:(t||'Sorry, I could not read that image.').trim()});
-     window.__aiRender(); if(window.__aiSaveChat)window.__aiSaveChat();
-   }).catch(function(){
-     window.__aiHistories[mode].push({role:'assistant',content:'Sorry, I could not reach the AI. Check your internet and try again.'});
-     window.__aiRender();
-   });
- },true);
 })();
 </script>
 <div id="ai-editor" style="display:none;position:fixed;inset:0;background:rgba(3,6,12,.96);z-index:10005;flex-direction:column;padding:16px;box-sizing:border-box;">
