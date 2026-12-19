@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.44";
+      var APP_VERSION="2026.12.19.45";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2425,14 +2425,14 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('update-now-btn').addEventListener('click',function(){
         var btn=this; btn.textContent='Updating...'; btn.disabled=true;
         var jobs=[];
-        if('caches' in window){ jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})); }
+        if('caches' in window){ jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!=='transformers-cache';}).map(function(k){return caches.delete(k);}));})); }
         if('serviceWorker' in navigator){ jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update();}));})); }
         Promise.all(jobs).catch(function(){}).then(function(){ window.location.reload(); });
       });
       var checkBtn=document.getElementById('btn-check-updates');
       var updStatus=document.getElementById('updates-status');
       var updNowBtn=document.getElementById('btn-update-from-settings');
-      function doUpdate(btn){ btn.textContent='Updating...'; btn.disabled=true; var jobs=[]; if('caches' in window){ jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})); } if('serviceWorker' in navigator){ jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update();}));})); } Promise.all(jobs).catch(function(){}).then(function(){ window.location.reload(); }); }
+      function doUpdate(btn){ btn.textContent='Updating...'; btn.disabled=true; var jobs=[]; if('caches' in window){ jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!=='transformers-cache';}).map(function(k){return caches.delete(k);}));})); } if('serviceWorker' in navigator){ jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update();}));})); } Promise.all(jobs).catch(function(){}).then(function(){ window.location.reload(); }); }
       if(checkBtn){ checkBtn.addEventListener('click',function(){ checkBtn.disabled=true; checkBtn.textContent='Checking...'; fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){ checkBtn.disabled=false; checkBtn.textContent='🔄 Check for updates'; if(data&&data.version&&data.version!==APP_VERSION){ updStatus.textContent='🎉 New update available (version '+data.version+').'; updNowBtn.style.display='block'; } else { updStatus.textContent='✓ You are on the latest version ('+APP_VERSION+').'; updNowBtn.style.display='none'; } }).catch(function(){ checkBtn.disabled=false; checkBtn.textContent='🔄 Check for updates'; updStatus.textContent='Could not check. Check your internet and try again.'; }); }); }
       if(updNowBtn){ updNowBtn.addEventListener('click',function(){ doUpdate(this); }); }
       window.addEventListener('load',function(){ setTimeout(checkVersion,1500); });
@@ -2611,7 +2611,7 @@ document.addEventListener('DOMContentLoaded', function () {
      models.forEach(function(m){
        var found=entries.some(function(e){ return e.url.indexOf(m.id)!==-1; });
        var flag=false; try{flag=localStorage.getItem(m.key)==='1';}catch(e){}
-       var downloaded=found||flag;
+       var downloaded=found&&flag;
        var card=document.createElement('div');
        card.style.cssText='border:1px solid var(--border);border-radius:12px;padding:14px;background:rgba(59,130,246,.06);';
        card.innerHTML='<div style="color:#fff;font-weight:700;">'+m.name+(m.current?' <span style="color:#60a5fa;font-size:.75rem;">• CURRENT</span>':'')+'</div>'+
