@@ -965,7 +965,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
 <main id="ai-view" class="app-tool-view" style="display: none;">
     <div style="max-width:820px;margin:0 auto;padding:8px 4px 24px;">
         <button type="button" id="ai-menu-btn" aria-label="Open AI menu" style="background:transparent;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:1.25rem;padding:8px 13px;cursor:pointer;margin-bottom:10px;">☰</button>
-        <span id="ai-name-label" style="color:#fff;font-weight:700;font-size:1.05rem;margin-left:10px;vertical-align:middle;">Everest ▾</span>
+        <span id="ai-name-label" style="color:#fff;font-weight:700;font-size:1.05rem;margin-left:10px;vertical-align:middle;">Docu AI ▾</span>
         <button type="button" id="ai-top-new-chat" aria-label="New chat" style="float:right;background:transparent;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:1.05rem;padding:8px 13px;cursor:pointer;">✏️</button>
         <div style="text-align:center;margin-bottom:16px;">
             <i class="fa-solid fa-robot" style="font-size:2.2rem;color:#3b82f6;"></i>
@@ -981,7 +981,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
         <div style="display:flex;gap:8px;margin-top:12px;">
             <button type="button" id="ai-attach-btn" aria-label="Attach image" style="padding:13px 16px;border-radius:50%;border:1px solid var(--border);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;">+</button>
             <input type="file" id="ai-attach-file" accept="image/*" style="display:none;">
-            <input type="text" id="ai-chat-input" placeholder="Ask Everest..." style="flex:1;padding:13px;border-radius:12px;border:1px solid var(--border);background:#070a12;color:#fff;box-sizing:border-box;min-width:0;">
+            <input type="text" id="ai-chat-input" placeholder="Ask Docu AI..." style="flex:1;padding:13px;border-radius:12px;border:1px solid var(--border);background:#070a12;color:#fff;box-sizing:border-box;min-width:0;">
             <button type="button" id="ai-mic-btn" aria-label="Voice input" style="padding:13px 16px;border-radius:50%;border:1px solid var(--border);background:transparent;color:#fff;cursor:pointer;">🎤</button>
             <button type="button" id="ai-chat-send" style="padding:13px 20px;border-radius:12px;border:none;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">Send</button>
         </div>
@@ -2402,7 +2402,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.55";
+      var APP_VERSION="2026.12.19.56";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2525,7 +2525,7 @@ document.addEventListener('DOMContentLoaded', function () {
    box.scrollTop=box.scrollHeight;
  }
  function systemPrompt(){
-   var base='You are Everest, the friendly AI assistant inside DocuScan AI Pro, built by Ayynan. Be warm, helpful, clear and a bit playful. Use simple English unless the user writes in another language, then reply in their language. Keep answers useful and not too long.';
+   var base='You are Docu AI, the friendly AI assistant inside DocuScan AI Pro, built by Ayynan. Be warm, helpful, clear and a bit playful. Use simple English unless the user writes in another language, then reply in their language. Keep answers useful and not too long.';
    if(mode==='summary'){
      var ts=docText();
      return base+' You summarize and explain the user\'s document in simple, clear language. Give a short summary first, then key points as a list, then explain any hard words simply. Document text:\n---\n'+(ts?ts.slice(0,12000):'(no document extracted yet)')+'\n---';
@@ -2579,7 +2579,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div id="ai-drawer-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;opacity:0;pointer-events:none;transition:opacity .25s;"></div>
 <aside id="ai-drawer" style="position:fixed;top:0;left:0;height:100dvh;width:min(320px,88vw);background:#0b1120;border-right:1px solid var(--border);z-index:10002;transform:translateX(-105%);transition:transform .28s;display:flex;flex-direction:column;padding:18px;box-sizing:border-box;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-    <strong style="color:#fff;font-size:1.15rem;">DocuScan AI</strong>
+    <strong style="color:#fff;font-size:1.15rem;">Docu AI</strong>
     <button type="button" id="ai-drawer-close" style="background:transparent;border:none;color:#cbd5e1;font-size:1.3rem;cursor:pointer;">✕</button>
   </div>
   <button type="button" id="ai-new-chat" style="width:100%;padding:12px;border-radius:12px;border:none;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;margin-bottom:12px;">✏️ New chat</button>
