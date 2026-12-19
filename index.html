@@ -2407,7 +2407,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.57";
+      var APP_VERSION="2026.12.19.58";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2493,7 +2493,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>(function(){var panel=document.getElementById('settings-account-panel');document.getElementById('btn-open-account').addEventListener('click',function(){panel.classList.add('open');});document.getElementById('btn-close-account').addEventListener('click',function(){panel.classList.remove('open');});var d=document.getElementById('dropdown-settings-panel');new MutationObserver(function(){if(!d.classList.contains('active'))panel.classList.remove('open');}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
 <script>
 (function(){
- var mode='doc';
+ var mode='general';
  var histories={doc:[],general:[],summary:[]};
  window.__aiHistories=histories; window.__aiSetMode=function(m){setMode(m);}; window.__aiRender=function(){render();}; window.__aiMode=function(){return mode;};
  var box=document.getElementById('ai-chat-box');
@@ -2577,7 +2577,7 @@ document.addEventListener('DOMContentLoaded', function () {
  }
  dlBtn.addEventListener('click',function(){ loadOfflineAI().catch(function(){}); });
  try{ if(localStorage.getItem('docuscan_ai_downloaded_qwen')==='1') dlBtn.textContent='✓ Offline AI downloaded — tap Send to load it'; }catch(e){}
- setMode('doc');
+ setMode('general');
  setInterval(refreshStatus,3000);
 })();
 </script>
