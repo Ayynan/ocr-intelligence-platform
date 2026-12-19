@@ -678,6 +678,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
         <div class="settings-body">
             <button type="button" class="settings-menu-row" id="btn-open-account"><i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i> Account <span class="chev">›</span></button>
             <button type="button" class="settings-menu-row" id="btn-open-updates" style="display:none;"><i class="fa-solid fa-rotate" style="color:var(--primary);font-size:1.1rem;"></i> Updates <span class="chev">›</span></button>
+            <button type="button" class="settings-menu-row" id="btn-open-ai-settings"><i class="fa-solid fa-robot" style="color:var(--primary);font-size:1.1rem;"></i> AI <span class="chev">›</span></button>
             <div class="settings-divider"></div>
             <div class="settings-section-title">Preferences</div>
             <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
@@ -728,7 +729,15 @@ html:has(body.in-app){overscroll-behavior-y:none}
                 <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;">⬇️ Update now</button>
             </div>
         </div>
+        <div class="settings-subpanel" id="settings-ai-panel">
+            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-ai-settings" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><strong style="color:#fff;">AI</strong></div>
+            <div class="settings-subbody">
+                <div class="settings-section-title">Offline AI models</div>
+                <div id="ai-model-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+                <div class="settings-hint">Downloaded models work without internet. Deleting frees space on this device.</div>
+            </div>
         </div>
+                </div>
 </div>
         </header>
 
@@ -2396,7 +2405,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.41";
+      var APP_VERSION="2026.12.19.42";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2578,6 +2587,61 @@ document.addEventListener('DOMContentLoaded', function () {
  try{ if(localStorage.getItem('docuscan_ai_downloaded_qwen')==='1') dlBtn.textContent='✓ Offline AI downloaded — tap Send to load it'; }catch(e){}
  setMode('doc');
  setInterval(refreshStatus,3000);
+})();
+</script>
+<script>
+(function(){
+ var models=[
+  {id:'onnx-community/Qwen2.5-0.5B-Instruct',name:'Smart AI (Qwen2.5)',size:'~500 MB',key:'docuscan_ai_downloaded_qwen',current:true},
+  {id:'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA',name:'Small AI (SmolLM2)',size:'~130 MB',key:'docuscan_ai_downloaded',current:false}
+ ];
+ var panel=document.getElementById('settings-ai-panel');
+ var list=document.getElementById('ai-model-list');
+ function cacheUrls(){
+   if(!('caches' in window)) return Promise.resolve([]);
+   return caches.keys().then(function(names){
+     return Promise.all(names.map(function(n){ return caches.open(n).then(function(c){ return c.keys().then(function(reqs){ return reqs.map(function(r){return {cache:n,url:r.url};}); }); }); }));
+   }).then(function(all){ return [].concat.apply([],all); });
+ }
+ function render(){
+   list.innerHTML='<div class="settings-hint">Checking...</div>';
+   cacheUrls().then(function(entries){
+     list.innerHTML='';
+     models.forEach(function(m){
+       var found=entries.some(function(e){ return e.url.indexOf(m.id)!==-1; });
+       var flag=false; try{flag=localStorage.getItem(m.key)==='1';}catch(e){}
+       var downloaded=found||flag;
+       var card=document.createElement('div');
+       card.style.cssText='border:1px solid var(--border);border-radius:12px;padding:14px;background:rgba(59,130,246,.06);';
+       card.innerHTML='<div style="color:#fff;font-weight:700;">'+m.name+(m.current?' <span style="color:#60a5fa;font-size:.75rem;">• CURRENT</span>':'')+'</div>'+
+        '<div class="settings-hint" style="margin-top:4px;">'+m.size+' • '+(downloaded?'<span style="color:#4ade80;">✓ Downloaded</span>':'<span style="color:#94a3b8;">Not downloaded</span>')+'</div>';
+       if(downloaded){
+         var del=document.createElement('button');
+         del.type='button'; del.textContent='🗑️ Delete';
+         del.style.cssText='margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(248,113,113,.5);background:transparent;color:#f87171;font-weight:700;cursor:pointer;';
+         del.addEventListener('click',function(){
+           if(!confirm('Delete '+m.name+' from this device? You can download it again later.')) return;
+           del.disabled=true; del.textContent='Deleting...';
+           cacheUrls().then(function(ents){
+             var jobs=ents.filter(function(e){return e.url.indexOf(m.id)!==-1;}).map(function(e){
+               return caches.open(e.cache).then(function(c){ return c.delete(e.url); });
+             });
+             return Promise.all(jobs);
+           }).then(function(){
+             try{localStorage.removeItem(m.key);}catch(e){}
+             render();
+           });
+         });
+         card.appendChild(del);
+       }
+       list.appendChild(card);
+     });
+   });
+ }
+ document.getElementById('btn-open-ai-settings').addEventListener('click',function(){ panel.classList.add('open'); render(); });
+ document.getElementById('btn-close-ai-settings').addEventListener('click',function(){ panel.classList.remove('open'); });
+ var d=document.getElementById('dropdown-settings-panel');
+ new MutationObserver(function(){ if(!d.classList.contains('active')) panel.classList.remove('open'); }).observe(d,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
