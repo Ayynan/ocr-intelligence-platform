@@ -965,14 +965,19 @@ html:has(body.in-app){overscroll-behavior-y:none}
 <main id="ai-view" class="app-tool-view" style="display: none;">
     <div style="max-width:820px;margin:0 auto;padding:8px 4px 24px;">
         <button type="button" id="ai-menu-btn" aria-label="Open AI menu" style="background:transparent;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:1.25rem;padding:8px 13px;cursor:pointer;margin-bottom:10px;">☰</button>
-        <span id="ai-name-label" style="color:#fff;font-weight:700;font-size:1.05rem;margin-left:10px;vertical-align:middle;">Docu AI ▾</span>
+        <button type="button" id="ai-name-label" style="background:transparent;border:1px solid var(--border);border-radius:10px;color:#fff;font-weight:700;font-size:1rem;margin-left:8px;padding:9px 14px;cursor:pointer;vertical-align:middle;">Docu AI ▾</button>
+        <div id="ai-version-menu" style="display:none;position:absolute;top:52px;left:64px;z-index:10003;background:#0b1120;border:1px solid var(--border);border-radius:14px;padding:8px;min-width:220px;box-shadow:0 12px 32px rgba(0,0,0,.5);">
+          <button type="button" id="ai-version-doc" style="display:block;width:100%;text-align:left;padding:12px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:700;cursor:pointer;">📄 Document AI<br><span style="color:#94a3b8;font-weight:400;font-size:.82rem;">Ask about your document</span></button>
+          <button type="button" id="ai-version-general" style="display:block;width:100%;text-align:left;padding:12px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:700;cursor:pointer;">💬 General AI<br><span style="color:#94a3b8;font-weight:400;font-size:.82rem;">Chat about anything</span></button>
+        </div>
+        
         <button type="button" id="ai-top-new-chat" aria-label="New chat" style="float:right;background:transparent;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:1.05rem;padding:8px 13px;cursor:pointer;">✏️</button>
         <div style="text-align:center;margin-bottom:16px;">
             <i class="fa-solid fa-robot" style="font-size:2.2rem;color:#3b82f6;"></i>
-            <h2 style="color:#fff;margin:8px 0 4px;">Ask AI</h2>
+            <h2 style="color:#fff;margin:8px 0 4px;">Docu AI</h2>
             <p style="color:#94a3b8;margin:0;font-size:.9rem;">Your friendly AI assistant, powered by DocuScan</p>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <div style="display:none;gap:8px;margin-bottom:14px;">
             <button type="button" id="ai-mode-doc" style="flex:1;padding:12px;border-radius:12px;border:1px solid #3b82f6;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">📄 Document AI</button>
             <button type="button" id="ai-mode-general" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;">💬 General AI</button>
         </div>
@@ -2402,7 +2407,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.56";
+      var APP_VERSION="2026.12.19.57";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2712,6 +2717,26 @@ document.addEventListener('DOMContentLoaded', function () {
    reader.readAsDataURL(f);
    file.value='';
  });
+})();
+</script>
+<script>
+(function(){
+ var menu=document.getElementById('ai-version-menu');
+ var label=document.getElementById('ai-name-label');
+ function mark(){
+   var m=window.__aiMode();
+   document.getElementById('ai-version-doc').style.background=m==='doc'?'rgba(59,130,246,.18)':'transparent';
+   document.getElementById('ai-version-general').style.background=m==='general'?'rgba(59,130,246,.18)':'transparent';
+   label.textContent='Docu AI · '+(m==='doc'?'Document':'General')+' ▾';
+ }
+ label.addEventListener('click',function(e){
+   e.stopPropagation(); mark();
+   menu.style.display=menu.style.display==='none'?'block':'none';
+ });
+ document.addEventListener('click',function(){ menu.style.display='none'; });
+ document.getElementById('ai-version-doc').addEventListener('click',function(){ window.__aiSetMode('doc'); menu.style.display='none'; mark(); });
+ document.getElementById('ai-version-general').addEventListener('click',function(){ window.__aiSetMode('general'); menu.style.display='none'; mark(); });
+ mark();
 })();
 </script>
 </body>
