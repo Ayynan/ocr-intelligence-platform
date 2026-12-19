@@ -626,6 +626,7 @@ body:has(.user-settings-dropdown.active) #profile-trigger-btn{opacity:.4}
 html:has(body.in-app){overscroll-behavior-y:none}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body class="logged-out">
 <script>if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
@@ -2405,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.42";
+      var APP_VERSION="2026.12.19.43";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
