@@ -1011,7 +1011,7 @@ img,canvas,video{max-width:100%}
                 activateAuthenticatedSessionEcosystem(user.displayName || user.email || "Account");
             } else if (!isGuestSession) {
                 localStorage.removeItem('docuscan_logged_session');
-                bodyNode.className = "logged-out";
+                bodyNode.classList.remove("logged-in"); bodyNode.classList.add("logged-out");
             }
         });
 const togglePassViewBtn = document.getElementById('btn-toggle-pass-view');
@@ -1174,7 +1174,7 @@ togglePassViewBtn.addEventListener('click', () => {
                 await user.delete();
                 localStorage.removeItem('docuscan_logged_session');
                 alert('Your account has been deleted.');
-                bodyNode.className = 'logged-out';
+                bodyNode.classList.remove('logged-in'); bodyNode.classList.add('logged-out');
             } catch (error) {
                 console.error('Delete account error:', error);
                 alert(error && error.code === 'auth/wrong-password' || error && error.code === 'auth/invalid-credential' ? 'Wrong password. Account was not deleted.' : 'Could not delete account. Please sign in again and try once more.');
@@ -1265,11 +1265,11 @@ togglePassViewBtn.addEventListener('click', () => {
         // Consolidated exit execution block listener targeting drop element links
         document.getElementById('btn-action-logout').addEventListener('click', async () => {
             settingsDropdown.classList.remove('active');
-            if (!firebaseAuth.currentUser) { isGuestSession = false; bodyNode.className = "logged-out"; return; }
+            if (!firebaseAuth.currentUser) { isGuestSession = false; bodyNode.classList.remove("logged-in"); bodyNode.classList.add("logged-out"); return; }
             isGuestSession = false;
             try { await firebaseAuth.signOut(); } catch (e) { console.error("Firebase sign-out error:", e); }
             localStorage.removeItem('docuscan_logged_session');
-            bodyNode.className = "logged-out"; 
+            bodyNode.classList.remove("logged-in"); bodyNode.classList.add("logged-out"); 
             clearActiveStreamEcosystemState(); 
             outputTextarea.value = ""; 
             calculateTelemetryAnalysisMetrics(""); 
@@ -1278,7 +1278,7 @@ togglePassViewBtn.addEventListener('click', () => {
 
         function activateAuthenticatedSessionEcosystem(usernamePayloadString) { 
             usernameDisplayLabel.textContent = usernamePayloadString; 
-            bodyNode.className = "logged-in"; 
+            bodyNode.classList.remove("logged-out"); bodyNode.classList.add("logged-in"); 
         }
 
 
@@ -2338,7 +2338,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.11";
+      var APP_VERSION="2026.12.19.12";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
