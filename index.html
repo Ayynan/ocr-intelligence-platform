@@ -2382,7 +2382,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.28";
+      var APP_VERSION="2026.12.19.29";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       document.body.style.overscrollBehavior='none';
@@ -2469,36 +2469,16 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>(function(){var panel=document.getElementById('settings-account-panel');document.getElementById('btn-open-account').addEventListener('click',function(){panel.classList.add('open');});document.getElementById('btn-close-account').addEventListener('click',function(){panel.classList.remove('open');});var d=document.getElementById('dropdown-settings-panel');new MutationObserver(function(){if(!d.classList.contains('active'))panel.classList.remove('open');}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
 <script>
 (function(){
- var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  var panel=document.getElementById('dropdown-settings-panel');
- var savedY=0, locked=false;
- function lock(){
-   if(locked) return; locked=true; savedY=window.scrollY||0;
-   document.documentElement.style.overflow='hidden';
-   document.body.style.position='fixed';
-   document.body.style.top=(-savedY)+'px';
-   document.body.style.left='0'; document.body.style.right='0'; document.body.style.width='100%';
+ function sync(){
+   var open=panel&&panel.classList.contains('active');
+   document.documentElement.style.overflow=open?'hidden':'';
+   document.body.style.overflow=open?'hidden':'';
  }
- function unlock(){
-   if(!locked) return; locked=false;
-   document.documentElement.style.overflow='';
-   document.body.style.position=''; document.body.style.top=''; document.body.style.left=''; document.body.style.right=''; document.body.style.width='';
-   window.scrollTo(0,savedY);
- }
- if(panel){ new MutationObserver(function(){ panel.classList.contains('active')?lock():unlock(); }).observe(panel,{attributes:true,attributeFilter:['class']}); }
+ if(panel){ new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class']}); }
  document.addEventListener('touchmove',function(e){
-   if(panel&&panel.classList.contains('active')){
-     if(!e.target.closest||!e.target.closest('#dropdown-settings-panel')) e.preventDefault();
-   }
+   if(panel&&panel.classList.contains('active')&&(!e.target.closest||!e.target.closest('#dropdown-settings-panel'))) e.preventDefault();
  },{passive:false});
- if(inApp){
-   var startY=0;
-   document.addEventListener('touchstart',function(e){ if(e.touches.length===1) startY=e.touches[0].clientY; },{passive:true});
-   document.addEventListener('touchmove',function(e){
-     var y=e.touches[0].clientY;
-     if((window.scrollY||document.documentElement.scrollTop||0)<=0 && y>startY) e.preventDefault();
-   },{passive:false});
- }
 })();
 </script>
 </body>
