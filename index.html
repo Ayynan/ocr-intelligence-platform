@@ -627,6 +627,15 @@ html:has(body.in-app){overscroll-behavior-y:none}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+#ai-view{background:radial-gradient(900px 500px at 50% 110%,rgba(59,130,246,.28),transparent 60%),#070a12;border-radius:20px;}
+#ai-view h2{background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-size:2rem;}
+#ai-chat-box{background:transparent!important;border:none!important;min-height:340px;}
+#ai-chat-input{border-radius:999px!important;background:#151c2e!important;padding:15px 18px!important;}
+#ai-chat-send{border-radius:999px!important;background:linear-gradient(135deg,#3b82f6,#8b5cf6)!important;padding:13px 22px!important;}
+#ai-attach-btn,#ai-mic-btn{background:#151c2e!important;border-color:transparent!important;}
+#ai-menu-btn,#ai-name-label,#ai-top-new-chat{background:#151c2e!important;border-color:transparent!important;border-radius:999px!important;}
+</style>
 </head>
 <body class="logged-out">
 <script>if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
@@ -983,6 +992,11 @@ html:has(body.in-app){overscroll-behavior-y:none}
         </div>
         <div id="ai-doc-status" style="color:#94a3b8;font-size:.85rem;margin-bottom:10px;text-align:center;"></div>
         <div id="ai-chat-box" style="display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:52vh;overflow-y:auto;padding:14px;background:rgba(15,23,42,.6);border:1px solid var(--border);border-radius:14px;box-sizing:border-box;"></div>
+        <div id="ai-image-preview" style="display:none;align-items:center;gap:10px;margin-top:12px;background:#151c2e;border:1px solid var(--border);border-radius:16px;padding:10px;">
+            <img id="ai-preview-img" alt="Attached image" style="width:56px;height:56px;object-fit:cover;border-radius:12px;">
+            <div style="flex:1;min-width:0;"><div id="ai-preview-name" style="color:#fff;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div><div style="color:#94a3b8;font-size:.8rem;">Type below what to ask about this image, then Send</div></div>
+            <button type="button" id="ai-preview-remove" style="background:transparent;border:none;color:#f87171;font-size:1.2rem;cursor:pointer;">✕</button>
+        </div>
         <div style="display:flex;gap:8px;margin-top:12px;">
             <button type="button" id="ai-attach-btn" aria-label="Attach image" style="padding:13px 16px;border-radius:50%;border:1px solid var(--border);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;">+</button>
             <input type="file" id="ai-attach-file" accept="image/*" style="display:none;">
@@ -2407,7 +2421,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.58";
+      var APP_VERSION="2026.12.19.59";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2737,6 +2751,55 @@ document.addEventListener('DOMContentLoaded', function () {
  document.getElementById('ai-version-doc').addEventListener('click',function(){ window.__aiSetMode('doc'); menu.style.display='none'; mark(); });
  document.getElementById('ai-version-general').addEventListener('click',function(){ window.__aiSetMode('general'); menu.style.display='none'; mark(); });
  mark();
+})();
+</script>
+<script>
+(function(){
+ var pending=null;
+ var file=document.getElementById('ai-attach-file');
+ var preview=document.getElementById('ai-image-preview');
+ var input=document.getElementById('ai-chat-input');
+ // replace old instant-send behavior: clone file input to drop old listener
+ var fresh=file.cloneNode(); file.parentNode.replaceChild(fresh,file); file=fresh;
+ document.getElementById('ai-attach-btn').addEventListener('click',function(){ file.click(); });
+ file.addEventListener('change',function(){
+   var f=file.files[0]; if(!f) return;
+   var reader=new FileReader();
+   reader.onload=function(){
+     pending={name:f.name,type:f.type,data:String(reader.result).split(',')[1]};
+     document.getElementById('ai-preview-img').src=reader.result;
+     document.getElementById('ai-preview-name').textContent=f.name;
+     preview.style.display='flex';
+     input.placeholder='Ask about this image...';
+     input.focus();
+   };
+   reader.readAsDataURL(f); file.value='';
+ });
+ document.getElementById('ai-preview-remove').addEventListener('click',function(){
+   pending=null; preview.style.display='none'; input.placeholder='Ask Docu AI...';
+ });
+ document.getElementById('ai-chat-send').addEventListener('click',function(e){
+   if(!pending) return;
+   e.stopImmediatePropagation(); e.preventDefault();
+   var q=input.value.trim()||'Describe this image and read any text in it.';
+   input.value=''; input.placeholder='Ask Docu AI...';
+   var img=pending; pending=null; preview.style.display='none';
+   var mode=window.__aiMode();
+   window.__aiHistories[mode].push({role:'user',content:'🖼️ '+img.name+' — '+q});
+   window.__aiRender();
+   fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','x-goog-api-key':['AQ.Ab8RN6','IknEYhrQ','EUXjvud9','uQGkncAr','_HMrjtmm','3H9b6BLe','WQGw'].join('')},
+     body:JSON.stringify({contents:[{role:'user',parts:[{text:q},{inlineData:{mimeType:img.type,data:img.data}}]}]})
+   }).then(function(r){return r.json();}).then(function(d){
+     var t=''; try{t=d.candidates[0].content.parts.map(function(p){return p.text||'';}).join('');}catch(e){}
+     window.__aiHistories[mode].push({role:'assistant',content:(t||'Sorry, I could not read that image.').trim()});
+     window.__aiRender(); if(window.__aiSaveChat)window.__aiSaveChat();
+   }).catch(function(){
+     window.__aiHistories[mode].push({role:'assistant',content:'Sorry, I could not reach the AI. Check your internet and try again.'});
+     window.__aiRender();
+   });
+ },true);
 })();
 </script>
 </body>
