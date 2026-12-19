@@ -1879,8 +1879,7 @@ function downloadTextDataStreamFile(formatType) {
                 fileBlobPayload = new Blob([outputTextPayload], { type: 'text/plain;charset=utf-8' }); 
                 fileExtensionName = 'extracted-text.txt';
             } else if (formatType === 'doc') {
-                const htmlWrappedDocumentPayload = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><title>DocuScan AI Export</title><style>body { font-family: Arial; line-height: 1.6; }</style></head><body>${outputTextPayload.replace(/\n/g, '<br>')}<script>(function(){var d=document.getElementById('dropdown-settings-panel'),b=document.getElementById('settings-backdrop');function close(){d.classList.remove('active');b.classList.remove('active');}b.addEventListener('click',close);var c=document.getElementById('btn-close-settings');if(c)c.addEventListener('click',close);new MutationObserver(function(){b.classList.toggle('active',d.classList.contains('active'));}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
-</body></html>`;
+                const htmlWrappedDocumentPayload = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><title>DocuScan AI Export</title><style>body { font-family: Arial; line-height: 1.6; }</style></head><body>${outputTextPayload.replace(/\n/g, '<br>')}</body></html>`;
                 fileBlobPayload = new Blob(['\ufeff' + htmlWrappedDocumentPayload], { type: 'application/msword' }); 
                 fileExtensionName = 'extracted-text.doc';
             }
@@ -2349,7 +2348,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.16";
+      var APP_VERSION="2026.12.19.17";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
@@ -2421,5 +2420,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if(guestBtn){ guestBtn.addEventListener('click',function(){ setTimeout(showBanner,800); }); }
     })();
     </script>
+<script>(function(){var d=document.getElementById('dropdown-settings-panel'),b=document.getElementById('settings-backdrop');function close(){d.classList.remove('active');b.classList.remove('active');}b.addEventListener('click',close);var c=document.getElementById('btn-close-settings');if(c)c.addEventListener('click',close);new MutationObserver(function(){b.classList.toggle('active',d.classList.contains('active'));}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
