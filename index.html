@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.46";
+      var APP_VERSION="2026.12.19.47";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2634,6 +2634,22 @@ document.addEventListener('DOMContentLoaded', function () {
            });
          });
          card.appendChild(del);
+       } else {
+         var dl=document.createElement('button');
+         dl.type='button'; dl.textContent='⬇️ Download (optional, '+m.size+')';
+         dl.style.cssText='margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(59,130,246,.5);background:rgba(59,130,246,.12);color:#93c5fd;font-weight:700;cursor:pointer;';
+         dl.addEventListener('click',function(){
+           dl.disabled=true; dl.textContent='Downloading... 0%';
+           import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm').then(function(mod){
+             return mod.pipeline('text-generation',m.id,{dtype:'q4',progress_callback:function(p){ if(p&&p.status==='progress'&&p.progress!=null){ dl.textContent='Downloading... '+Math.round(p.progress)+'%'; } }});
+           }).then(function(){
+             try{localStorage.setItem(m.key,'1');}catch(e){}
+             render();
+           }).catch(function(){
+             dl.disabled=false; dl.textContent='⬇️ Download failed — tap to retry';
+           });
+         });
+         card.appendChild(dl);
        }
        list.appendChild(card);
      });
