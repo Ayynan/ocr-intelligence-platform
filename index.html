@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.66";
+      var APP_VERSION="2026.12.19.67";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2674,7 +2674,7 @@ document.addEventListener('DOMContentLoaded', function () {
      }));
      menu.appendChild(item('🗑️ Delete',function(){
        saveAll(load().filter(function(x){return x.id!==c.id;}));
-       if(currentId===c.id) currentId=null;
+       if(currentId===c.id){ currentId=null; window.__aiHistories.doc=[]; window.__aiHistories.general=[]; window.__aiRender(); }
        renderList();
      },'#f87171'));
      dots.addEventListener('click',function(e){
@@ -2709,7 +2709,7 @@ document.addEventListener('DOMContentLoaded', function () {
  document.getElementById('ai-drawer-general').addEventListener('click',function(){ window.__aiSetMode('general'); close(); });
  document.getElementById('ai-clear-chats').addEventListener('click',function(){
    if(!confirm('Delete all saved AI chats on this device?')) return;
-   saveAll([]); currentId=null; renderList();
+   saveAll([]); currentId=null; window.__aiHistories.doc=[]; window.__aiHistories.general=[]; window.__aiRender(); renderList();
  });
 })();
 </script>
