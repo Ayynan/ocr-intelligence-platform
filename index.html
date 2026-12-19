@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.49";
+      var APP_VERSION="2026.12.19.50";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2587,13 +2587,24 @@ document.addEventListener('DOMContentLoaded', function () {
    });
  }
  function askOnlineAI(msgs){
-   return fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:'openai'})})
-   .then(function(r){ return r.text(); })
-   .then(function(t){
-     t=(t||'').trim();
-     if(!t || t.indexOf('success')===2 || t.charAt(0)==='{') throw new Error('busy');
-     return t;
-   });
+   function attempt(n){
+     return fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:'openai'})})
+     .then(function(r){ return r.text(); })
+     .then(function(t){
+       t=(t||'').trim();
+       if(!t || t.charAt(0)==='{' || t.indexOf('Invalid model')!==-1) throw new Error('busy');
+       return t;
+     })
+     .catch(function(err){
+       if(n<3) return new Promise(function(res){ setTimeout(res,2500*n); }).then(function(){ return attempt(n+1); });
+       var last=msgs[msgs.length-1].content;
+       var prompt=msgs[0].content+'\n\nUser: '+last;
+       return fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt.slice(0,1800))+'?model=openai')
+       .then(function(r){ return r.text(); })
+       .then(function(t){ t=(t||'').trim(); if(!t||t.charAt(0)==='{') throw new Error('busy'); return t; });
+     });
+   }
+   return attempt(1);
  }
  dlBtn.addEventListener('click',function(){ loadOfflineAI().catch(function(){}); });
  try{ if(localStorage.getItem('docuscan_ai_downloaded_qwen')==='1') dlBtn.textContent='✓ Offline AI downloaded — tap Send to load it'; }catch(e){}
