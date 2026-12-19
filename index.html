@@ -621,7 +621,8 @@ img,canvas,video{max-width:100%}
 .settings-back-btn{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#60a5fa;width:38px;height:38px;border-radius:12px;cursor:pointer;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:all .2s}.settings-back-btn:hover{background:rgba(59,130,246,.25);color:#fff}
 .settings-subbody{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
 .user-settings-dropdown{overflow:hidden!important}
-html:has(body.in-app){overscroll-behavior-y:none}body.in-app{overscroll-behavior-y:none;overscroll-behavior:none}
+body.in-app{overscroll-behavior-y:contain}
+#settings-backdrop{touch-action:none}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
@@ -2381,10 +2382,9 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.30";
+      var APP_VERSION="2026.12.19.31";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
-      document.body.style.overscrollBehavior='none';
       var updRow=document.getElementById('btn-open-updates');
       if(updRow) updRow.style.display='flex';
       var updPanel=document.getElementById('settings-updates-panel');
@@ -2466,19 +2466,5 @@ document.addEventListener('DOMContentLoaded', function () {
     </script>
 <script>(function(){var d=document.getElementById('dropdown-settings-panel'),b=document.getElementById('settings-backdrop');function close(){d.classList.remove('active');b.classList.remove('active');}b.addEventListener('click',close);var c=document.getElementById('btn-close-settings');if(c)c.addEventListener('click',close);new MutationObserver(function(){b.classList.toggle('active',d.classList.contains('active'));}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
 <script>(function(){var panel=document.getElementById('settings-account-panel');document.getElementById('btn-open-account').addEventListener('click',function(){panel.classList.add('open');});document.getElementById('btn-close-account').addEventListener('click',function(){panel.classList.remove('open');});var d=document.getElementById('dropdown-settings-panel');new MutationObserver(function(){if(!d.classList.contains('active'))panel.classList.remove('open');}).observe(d,{attributes:true,attributeFilter:['class']});})();</script>
-<script>
-(function(){
- var panel=document.getElementById('dropdown-settings-panel');
- function sync(){
-   var open=panel&&panel.classList.contains('active');
-   document.documentElement.style.overflow=open?'hidden':'';
-   document.body.style.overflow=open?'hidden':'';
- }
- if(panel){ new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class']}); }
- document.addEventListener('touchmove',function(e){
-   if(panel&&panel.classList.contains('active')&&(!e.target.closest||!e.target.closest('#dropdown-settings-panel'))) e.preventDefault();
- },{passive:false});
-})();
-</script>
 </body>
 </html>
