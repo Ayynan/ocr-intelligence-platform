@@ -674,6 +674,13 @@ img,canvas,video{max-width:100%}
         </div>
         <div class="settings-body">
             <button type="button" class="settings-menu-row" id="btn-open-account"><i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i> Account <span class="chev">›</span></button>
+            <div id="settings-updates-section" style="display:none;">
+                <div class="settings-divider"></div>
+                <div class="settings-section-title">Updates</div>
+                <button type="button" class="dropdown-save-btn" id="btn-check-updates" style="padding:11px;">🔄 Check for updates</button>
+                <div class="settings-hint" id="updates-status">Tap to check if a new version is available.</div>
+                <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;margin-top:8px;">⬇️ Update now</button>
+            </div>
             <div class="settings-divider"></div>
             <div class="settings-section-title">Preferences</div>
             <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
@@ -2371,9 +2378,12 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.22";
+      var APP_VERSION="2026.12.19.23";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
+      document.body.style.overscrollBehavior='none';
+      var updSection=document.getElementById('settings-updates-section');
+      if(updSection) updSection.style.display='block';
       var popup=document.getElementById('update-popup');
       var dismissed=false;
       function checkVersion(){
@@ -2390,6 +2400,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if('serviceWorker' in navigator){ jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update();}));})); }
         Promise.all(jobs).catch(function(){}).then(function(){ window.location.reload(); });
       });
+      var checkBtn=document.getElementById('btn-check-updates');
+      var updStatus=document.getElementById('updates-status');
+      var updNowBtn=document.getElementById('btn-update-from-settings');
+      function doUpdate(btn){ btn.textContent='Updating...'; btn.disabled=true; var jobs=[]; if('caches' in window){ jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})); } if('serviceWorker' in navigator){ jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update();}));})); } Promise.all(jobs).catch(function(){}).then(function(){ window.location.reload(); }); }
+      if(checkBtn){ checkBtn.addEventListener('click',function(){ checkBtn.disabled=true; checkBtn.textContent='Checking...'; fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){ checkBtn.disabled=false; checkBtn.textContent='🔄 Check for updates'; if(data&&data.version&&data.version!==APP_VERSION){ updStatus.textContent='🎉 New update available (version '+data.version+').'; updNowBtn.style.display='block'; } else { updStatus.textContent='✓ You are on the latest version ('+APP_VERSION+').'; updNowBtn.style.display='none'; } }).catch(function(){ checkBtn.disabled=false; checkBtn.textContent='🔄 Check for updates'; updStatus.textContent='Could not check. Check your internet and try again.'; }); }); }
+      if(updNowBtn){ updNowBtn.addEventListener('click',function(){ doUpdate(this); }); }
       window.addEventListener('load',function(){ setTimeout(checkVersion,1500); });
       document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkVersion(); });
       setInterval(checkVersion,5*60*1000);
