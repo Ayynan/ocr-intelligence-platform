@@ -676,12 +676,6 @@ img,canvas,video{max-width:100%}
             <button type="button" class="settings-menu-row" id="btn-open-account"><i class="fa-solid fa-circle-user" style="color:var(--primary);font-size:1.2rem;"></i> Account <span class="chev">›</span></button>
             <button type="button" class="settings-menu-row" id="btn-open-updates" style="display:none;"><i class="fa-solid fa-rotate" style="color:var(--primary);font-size:1.1rem;"></i> Updates <span class="chev">›</span></button>
             <div class="settings-divider"></div>
-                <div class="settings-section-title">Updates</div>
-                <button type="button" class="dropdown-save-btn" id="btn-check-updates" style="padding:11px;">🔄 Check for updates</button>
-                <div class="settings-hint" id="updates-status">Tap to check if a new version is available.</div>
-                <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;margin-top:8px;">⬇️ Update now</button>
-            </div>
-            <div class="settings-divider"></div>
             <div class="settings-section-title">Preferences</div>
             <div class="toggle-row" style="padding: 2px 0; background: transparent; border: none;">
                 <span style="font-size: 0.85rem; color: var(--text-secondary);">Image enhancer</span>
@@ -723,6 +717,14 @@ img,canvas,video{max-width:100%}
             <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
                         </div>
         </div>
+        <div class="settings-subpanel" id="settings-updates-panel">
+            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-updates" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><strong style="color:#fff;">Updates</strong></div>
+            <div class="settings-subbody">
+                <button type="button" class="dropdown-save-btn" id="btn-check-updates" style="padding:11px;">🔄 Check for updates</button>
+                <div class="settings-hint" id="updates-status">Tap to check if a new version is available.</div>
+                <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;">⬇️ Update now</button>
+            </div>
+        </div>
         </div>
 </div>
         </header>
@@ -757,14 +759,6 @@ img,canvas,video{max-width:100%}
             </div>
             <div class="auth-toggle-link" id="auth-switcher-msg">
                 Don't have an account? <span id="auth-toggle-trigger">Create Account</span>
-            </div>
-        </div>
-        <div class="settings-subpanel" id="settings-updates-panel">
-            <div class="settings-subhead"><button type="button" class="settings-back-btn" id="btn-close-updates" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><strong style="color:#fff;">Updates</strong></div>
-            <div class="settings-subbody">
-                <button type="button" class="dropdown-save-btn" id="btn-check-updates" style="padding:11px;">🔄 Check for updates</button>
-                <div class="settings-hint" id="updates-status">Tap to check if a new version is available.</div>
-                <button type="button" class="dropdown-save-btn" id="btn-update-from-settings" style="padding:11px;display:none;">⬇️ Update now</button>
             </div>
         </div>
             </div>
@@ -2386,7 +2380,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.24";
+      var APP_VERSION="2026.12.19.25";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       document.body.style.overscrollBehavior='none';
