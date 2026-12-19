@@ -2316,7 +2316,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var hint=document.getElementById('install-app-hint');
       if(!row||!btn) return;
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-      if(inApp){ row.style.display='none'; var visitRow=document.getElementById('settings-visit-row'); if(visitRow) visitRow.style.display='block'; var visitBtn=document.getElementById('btn-visit-site'); if(visitBtn){ visitBtn.addEventListener('click',function(e){ if(/Android/i.test(navigator.userAgent)){ e.preventDefault(); window.location.href='intent://ayynan.github.io/ocr-intelligence-platform/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://ayynan.github.io/ocr-intelligence-platform/')+';end'; } }); } try{localStorage.setItem('docuscan_app_installed','1');}catch(e){} return; }
+      if(inApp){ row.style.display='none'; var visitRow=document.getElementById('settings-visit-row'); if(visitRow) visitRow.style.display='block'; try{localStorage.setItem('docuscan_app_installed','1');}catch(e){} return; }
       var deferredPrompt=null;
       function markInstalled(){
         btn.textContent='✓ Already installed';
@@ -2371,7 +2371,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.21";
+      var APP_VERSION="2026.12.19.22";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
