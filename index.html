@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.67";
+      var APP_VERSION="2026.12.19.68";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2673,8 +2673,11 @@ document.addEventListener('DOMContentLoaded', function () {
        var all=load(); var x=all.find(function(y){return y.id===c.id;}); if(x){x.pinned=!x.pinned; saveAll(all);} renderList();
      }));
      menu.appendChild(item('🗑️ Delete',function(){
+       if(!confirm('Delete this chat? This cannot be undone.')) return;
        saveAll(load().filter(function(x){return x.id!==c.id;}));
-       if(currentId===c.id){ currentId=null; window.__aiHistories.doc=[]; window.__aiHistories.general=[]; window.__aiRender(); }
+       var cur=window.__aiHistories[c.mode]||[];
+       var same=cur.length===c.messages.length && cur.every(function(m,i){return m.role===c.messages[i].role && m.content===c.messages[i].content;});
+       if(currentId===c.id || same){ currentId=null; window.__aiHistories.doc=[]; window.__aiHistories.general=[]; window.__aiRender(); }
        renderList();
      },'#f87171'));
      dots.addEventListener('click',function(e){
