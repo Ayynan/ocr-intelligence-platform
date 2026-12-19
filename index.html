@@ -622,7 +622,7 @@ img,canvas,video{max-width:100%}
             <i class="fa-solid fa-house"></i> Home
         </button>
         <button class="nav-btn" data-view="ocr-view" onclick="switchToolView('ocr-view')">
-            <i class="fa-solid fa-file-contract"></i> OCR Tool
+            <i class="fa-solid fa-file-contract"></i> Text Extractor
         </button>
         <button class="nav-btn" data-view="editor-view" onclick="switchToolView('editor-view')">
             <i class="fa-solid fa-image"></i> Image Editor
@@ -731,7 +731,7 @@ img,canvas,video{max-width:100%}
             
         <div class="hero-actions">
             <button class="hero-btn primary" onclick="switchToolView('ocr-view')">
-            <i class="fa-solid fa-bolt"></i> Launch OCR Pipeline
+            <i class="fa-solid fa-bolt"></i> Extract Text
             </button>
 
             <!-- NEW: Image Editor Button -->
@@ -750,7 +750,7 @@ img,canvas,video{max-width:100%}
         <div class="feature-cards-grid">
             <div class="feature-card">
                 <div class="card-icon"><i class="fa-solid fa-file-contract"></i></div>
-                <h3>Multi-Page OCR</h3>
+                <h3>Multi-Page Text Extraction</h3>
                 <p>Process multi-page PDFs with automatic dynamic brightness and shadow cleaning.</p>
             </div>
             
@@ -803,7 +803,7 @@ img,canvas,video{max-width:100%}
                     <div class="toggle-row">
                         <div>
                             <p style="font-weight: 500;">Dynamic Brightness Optimizer</p>
-                            <p style="font-size: 0.7rem; color: var(--text-secondary);">Cleans phone text shadow layers for raw OCR conversion</p>
+                            <p style="font-size: 0.7rem; color: var(--text-secondary);">Cleans phone text shadow layers for raw text extraction</p>
                         </div>
                         <label class="switch">
                             <input type="checkbox" id="filter-toggle" checked>
@@ -851,7 +851,7 @@ img,canvas,video{max-width:100%}
                 <div style="display: flex; gap: 12px; width: 100%; margin-top: 14px; box-sizing: border-box; align-items: stretch;">
     
     <button id="convert-btn" class="action-btn" disabled style="flex-grow: 2; margin: 0;">
-        <i class="fa-solid fa-arrows-spin"></i> Run Multi-Page OCR Pipeline
+        <i class="fa-solid fa-arrows-spin"></i> Run Multi-Page Text Extraction Pipeline
     </button>
 
     <button type="button" id="cancel-pipeline-btn" onclick="abortOcrOperation()" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0 20px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s; flex-shrink: 0; margin: 0;">
@@ -1409,7 +1409,7 @@ const hasNonLatin = selectedLanguage.includes('urd') || selectedLanguage.include
 const isLatinScript = !hasNonLatin;
 
 // 2. Initialize Tesseract Worker
-statusText.textContent = "Status: Loading OCR engine...";
+statusText.textContent = "Status: Loading text extractor...";
 const worker = await Tesseract.createWorker(selectedLanguage, 1, {
     logger: m => {
         if (m.status && m.status !== 'recognizing text') {
@@ -1641,13 +1641,13 @@ if (isLatinScript) {
         [...window.lastOcrResults]
         );
         btnDownloadPdf.disabled = false;
-        statusText.textContent = "Status: Pipeline processing successful!";
+        statusText.textContent = "Status: Text extraction successful!";
         progressBar.style.width = "100%";
         progressPercent.textContent = "100%";
 
     } catch (error) {
         console.error(error);
-        statusText.textContent = "Status: OCR failed - " + (error && error.message ? error.message : "please try again");
+        statusText.textContent = "Status: Text extraction failed - " + (error && error.message ? error.message : "please try again");
     } finally {
         convertBtn.disabled = false;
     }
@@ -1777,7 +1777,7 @@ async function executePdfDownloadAction() {
         }
 
         if (!activeFileStream) {
-            alert("Please upload a document and run OCR first!");
+            alert("Please upload a document and extract text first!");
             return;
         }
 
@@ -1795,7 +1795,7 @@ async function executePdfDownloadAction() {
         const canvasesToProcess = window.processedCanvasesArray || [];
 
         if (canvasesToProcess.length === 0) {
-            alert("No processed document page assets found. Please run the OCR pipeline first.");
+            alert("No processed document page assets found. Please extract text first.");
             return;
         }
 
@@ -2338,7 +2338,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.12";
+      var APP_VERSION="2026.12.19.13";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
