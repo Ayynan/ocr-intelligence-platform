@@ -156,6 +156,8 @@
         .google-btn:disabled { opacity:.6; cursor:wait; }
         .auth-divider { display:flex; align-items:center; gap:12px; color:var(--text-secondary); font-size:.78rem; margin:4px 0 16px; }
         .auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+        .dropdown-delete-btn { width:100%; background:transparent; color:#f87171; border:1px solid rgba(248,113,113,.45); padding:12px; border-radius:8px; font-weight:600; cursor:pointer; box-sizing:border-box; margin-top:10px; }
+        .dropdown-delete-btn:hover { background:rgba(248,113,113,.12); }
         .dropdown-signin-btn { width:100%; background:var(--primary); color:#fff; border:none; padding:12px; border-radius:8px; font-weight:600; cursor:pointer; box-sizing:border-box; }
         .auth-toggle-link span { color: var(--primary); cursor: pointer; font-weight: 600; }
         .auth-toggle-link span:hover { text-decoration: underline; }
@@ -667,6 +669,7 @@ img,canvas,video{max-width:100%}
                 <div class="settings-hint">Opens DocuScan in your browser.</div>
             </div>
             <button class="dropdown-logout-btn" id="btn-action-logout"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+            <button type="button" class="dropdown-delete-btn" id="btn-delete-account" style="display:none;"><i class="fa-solid fa-trash"></i> Delete account</button>
         </div>
     </div>
 </div>
@@ -1136,9 +1139,34 @@ togglePassViewBtn.addEventListener('click', () => {
         function refreshGuestAuthButton() {
             const signedIn = !!firebaseAuth.currentUser;
             btnLogout.className = signedIn ? 'dropdown-logout-btn' : 'dropdown-signin-btn';
+            var delBtn=document.getElementById('btn-delete-account'); if(delBtn) delBtn.style.display=signedIn?'block':'none';
             btnLogout.innerHTML = signedIn ? '<i class="fa-solid fa-right-from-bracket"></i> Sign out' : '<i class="fa-solid fa-right-to-bracket"></i> Sign in / Sign up';
         }
         firebaseAuth.onAuthStateChanged(refreshGuestAuthButton);
+
+        document.getElementById('btn-delete-account').addEventListener('click', async () => {
+            const user = firebaseAuth.currentUser;
+            if (!user) return;
+            if (!confirm('Delete your DocuScan account permanently? This cannot be undone.')) return;
+            const providers = (user.providerData || []).map(p => p.providerId);
+            try {
+                if (providers.includes('password')) {
+                    const pw = prompt('For security, enter your DocuScan password to delete your account:');
+                    if (!pw) return;
+                    const cred = firebase.auth.EmailAuthProvider.credential(user.email, pw);
+                    await user.reauthenticateWithCredential(cred);
+                } else if (providers.includes('google.com')) {
+                    await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+                }
+                await user.delete();
+                localStorage.removeItem('docuscan_logged_session');
+                alert('Your account has been deleted.');
+                bodyNode.className = 'logged-out';
+            } catch (error) {
+                console.error('Delete account error:', error);
+                alert(error && error.code === 'auth/wrong-password' || error && error.code === 'auth/invalid-credential' ? 'Wrong password. Account was not deleted.' : 'Could not delete account. Please sign in again and try once more.');
+            }
+        });
         
         // --- USER CONTROL PANEL SETTINGS & DROPDOWN MATRIX ---
         const profileTrigger = document.getElementById('profile-trigger-btn');
@@ -2297,7 +2325,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.6";
+      var APP_VERSION="2026.12.19.7";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var popup=document.getElementById('update-popup');
