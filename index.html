@@ -623,6 +623,7 @@ img,canvas,video{max-width:100%}
 .user-settings-dropdown{overflow:hidden!important}
 html,body{overflow-y:auto!important;height:auto!important}body{touch-action:pan-y}
 body:has(.user-settings-dropdown.active) #profile-trigger-btn{pointer-events:none;opacity:.45}
+html:has(body.in-app){overscroll-behavior-y:none}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
@@ -2382,7 +2383,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.33";
+      var APP_VERSION="2026.12.19.34";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
