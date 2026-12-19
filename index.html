@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.69";
+      var APP_VERSION="2026.12.19.70";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2953,6 +2953,55 @@ document.addEventListener('DOMContentLoaded', function () {
      recorder.start();
    }).catch(function(){ alert('Microphone permission denied. Allow microphone for DocuScan in your phone settings.'); });
  });
+})();
+</script>
+<div id="ai-attach-menu" style="display:none;position:fixed;left:14px;bottom:96px;z-index:10002;background:#151c2e;border:1px solid var(--border);border-radius:16px;padding:8px;min-width:210px;box-shadow:0 16px 40px rgba(0,0,0,.55);">
+  <button type="button" id="ai-attach-camera" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:600;cursor:pointer;text-align:left;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>Camera</button>
+  <button type="button" id="ai-attach-gallery" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:600;cursor:pointer;text-align:left;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Gallery</button>
+  <button type="button" id="ai-attach-files" style="display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:none;border-radius:10px;background:transparent;color:#fff;font-weight:600;cursor:pointer;text-align:left;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>Files</button>
+</div>
+<input type="file" id="ai-camera-file" accept="image/*" capture="environment" style="display:none;">
+<input type="file" id="ai-gallery-file" accept="image/*" style="display:none;">
+<input type="file" id="ai-doc-file" accept="image/*,.pdf,.txt" style="display:none;">
+<script>
+(function(){
+ var menu=document.getElementById('ai-attach-menu');
+ var attach=document.getElementById('ai-attach-btn');
+ var fresh=attach.cloneNode(true); attach.parentNode.replaceChild(fresh,attach); attach=fresh;
+ attach.addEventListener('click',function(e){
+   e.stopPropagation();
+   menu.style.display=menu.style.display==='none'?'block':'none';
+ });
+ document.addEventListener('click',function(){ menu.style.display='none'; });
+ function wire(btnId,inputId){
+   var input=document.getElementById(inputId);
+   document.getElementById(btnId).addEventListener('click',function(e){
+     e.stopPropagation(); menu.style.display='none'; input.click();
+   });
+   input.addEventListener('change',function(){
+     var f=input.files[0]; if(!f) return;
+     if(f.type.indexOf('image/')===0){
+       var main=document.getElementById('ai-attach-file');
+       var dt=new DataTransfer(); dt.items.add(f); main.files=dt.files;
+       main.dispatchEvent(new Event('change',{bubbles:true}));
+     } else {
+       var reader=new FileReader();
+       reader.onload=function(){
+         var text=String(reader.result).slice(0,12000);
+         var out=document.getElementById('output'); if(out) out.value=text;
+         var inp=document.getElementById('ai-chat-input');
+         inp.value='I attached '+f.name+'. Summarize it.';
+         inp.focus();
+       };
+       if(f.type==='text/plain'||/\.txt$/i.test(f.name)) reader.readAsText(f);
+       else alert('For PDFs, extract the text first in Text Extractor, then ask Document AI.');
+     }
+     input.value='';
+   });
+ }
+ wire('ai-attach-camera','ai-camera-file');
+ wire('ai-attach-gallery','ai-gallery-file');
+ wire('ai-attach-files','ai-doc-file');
 })();
 </script>
 </body>

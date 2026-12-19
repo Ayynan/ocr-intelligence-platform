@@ -1,4 +1,4 @@
-const CACHE='docuscan-v76';
+const CACHE='docuscan-v77';
 const KEEP=[CACHE,'transformers-cache','docuscan-cdn-v1'];
 const CORE=['./','./index.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
