@@ -2453,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.20.5";
+      var APP_VERSION="2026.12.20.6";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2613,7 +2613,22 @@ document.addEventListener('DOMContentLoaded', function () {
  function render(){
    box.innerHTML='';
    if(!histories[mode].length){
-     box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI, built by Ayynan. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':"Hi! I'm Docu AI — built by Ayynan, the creator of DocuScan AI Pro.\n\nWhat I CAN do:\n• Solve questions like homework, riddles, or math problems\n• Summarize long documents into quick bullet points\n• Extract text from images or scanned documents\n• Translate text and documents into different languages\n• Answer questions about the documents you upload\n• Chat with you in different languages\n\nWhat I CANNOT do:\n• Interact with the physical world, like printing or grabbing papers\n• Build entire websites from scratch\n• Access your personal private data outside of what you share with me in the app\n\nAsk me anything to get started!",false));
+     box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI, built by Ayynan. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':"Hey there! 👋 I'm Docu AI, your friendly assistant inside DocuScan AI Pro (proudly built by Ayynan!).
+
+How can I help you scan, organize, or manage your documents today? Let's make paperwork a breeze! 📄✨
+
+What I CAN do:
+• Solve questions like homework, riddles, or math problems
+• Summarize long documents into quick bullet points
+• Extract text from images or scanned documents
+• Translate text and documents into different languages
+• Answer questions about the documents you upload
+• Chat with you in different languages
+
+What I CANNOT do:
+• Interact with the physical world, like printing or grabbing papers
+• Build entire websites from scratch
+• Access your personal private data outside of what you share with me in the app",false));
    }
    histories[mode].forEach(function(m,idx){ var bb=bubble(m.content,m.role==='user'); if(m.image){ var im=document.createElement('img'); im.src=m.image; im.style.cssText='display:block;max-width:220px;width:100%;border-radius:12px;margin-bottom:8px;'; bb.insertBefore(im,bb.firstChild); } box.appendChild(bb); if(m.role==='assistant') box.appendChild(actionBar(m,idx)); });
    box.scrollTop=box.scrollHeight;
