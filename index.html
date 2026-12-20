@@ -655,7 +655,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
 #ai-view{background:radial-gradient(900px 500px at 50% 110%,rgba(59,130,246,.28),transparent 60%),#070a12;border-radius:20px;}
 #ai-view h2{background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-size:2rem;}
 #ai-chat-box{background:transparent!important;border:none!important;min-height:340px;}
-#ai-chat-input{border-radius:999px!important;background:#151c2e!important;padding:15px 18px!important;}
+#ai-chat-input{border-radius:999px!important;background:#151c2e!important;padding:11px 16px!important;}
 #ai-chat-send{border-radius:999px!important;background:linear-gradient(135deg,#3b82f6,#8b5cf6)!important;padding:13px 22px!important;}
 #ai-attach-btn,#ai-mic-btn{background:#151c2e!important;border-color:transparent!important;}
 #ai-menu-btn,#ai-name-label,#ai-top-new-chat{background:#151c2e!important;border-color:transparent!important;border-radius:999px!important;}
@@ -2453,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.20.7";
+      var APP_VERSION="2026.12.20.8";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
