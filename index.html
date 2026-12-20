@@ -648,6 +648,12 @@ html:has(body.in-app){overscroll-behavior-y:none}
  body.in-app #ai-input-bar{position:fixed;left:10px;right:10px;bottom:80px;z-index:10001;margin:0!important;}
  body.in-app #ai-image-preview{position:fixed;left:10px;right:10px;bottom:146px;z-index:10001;margin:0!important;}
 }
+
+@media (max-width:700px){
+ body.in-app #ai-chat-input{padding:9px 14px!important;font-size:.92rem;}
+ body.in-app #ai-attach-btn,body.in-app #ai-mic-btn{padding:9px 12px!important;}
+ body.in-app #ai-chat-send{padding:9px 16px!important;}
+}
 </style>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -2453,7 +2459,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.20.8";
+      var APP_VERSION="2026.12.20.9";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
