@@ -2453,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.19.80";
+      var APP_VERSION="2026.12.20.1";
       var inApp=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2567,12 +2567,55 @@ document.addEventListener('DOMContentLoaded', function () {
    d.style.cssText='max-width:85%;padding:11px 14px;border-radius:14px;line-height:1.5;font-size:.92rem;white-space:pre-wrap;word-break:break-word;'+(me?'align-self:flex-end;background:#3b82f6;color:#fff;border-bottom-right-radius:4px;':'align-self:flex-start;background:rgba(59,130,246,.12);color:#e2e8f0;border:1px solid rgba(59,130,246,.25);border-bottom-left-radius:4px;');
    d.textContent=text; return d;
  }
+
+ function actionBar(m,idx){
+   var bar=document.createElement('div');
+   bar.style.cssText='display:flex;gap:4px;align-self:flex-start;margin:-4px 0 4px 4px;';
+   function btn(icon,label,fn){
+     var b=document.createElement('button'); b.type='button'; b.innerHTML=icon; b.setAttribute('aria-label',label); b.title=label;
+     b.style.cssText='width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:#94a3b8;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+     b.addEventListener('click',function(){ fn(b); });
+     return b;
+   }
+   bar.appendChild(btn('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>','Copy',function(b){
+     var done=function(){ b.style.color='#22c55e'; setTimeout(function(){b.style.color='#94a3b8';},1200); };
+     if(navigator.clipboard) navigator.clipboard.writeText(m.content).then(done).catch(done); else done();
+   }));
+   bar.appendChild(btn('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>','Listen',function(b){
+     if(window.speechSynthesis&&speechSynthesis.speaking){ speechSynthesis.cancel(); b.style.color='#94a3b8'; return; }
+     var u=new SpeechSynthesisUtterance(m.content.replace(/[*#`]/g,''));
+     u.lang=/[\u0600-\u06FF]/.test(m.content)?'ar-SA':'en-US';
+     b.style.color='#3b82f6'; u.onend=function(){b.style.color='#94a3b8';};
+     speechSynthesis.speak(u);
+   }));
+   var upBtn=btn('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.6 21H7V10l4.6-7.4A2 2 0 0 1 15 5.9Z"/></svg>','Good reply',function(b){ m.feedback=m.feedback==='up'?null:'up'; render(); });
+   if(m.feedback==='up') upBtn.style.color='#22c55e';
+   bar.appendChild(upBtn);
+   var downBtn=btn('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.1 10 14H4.2a2 2 0 0 1-2-2.4l1.2-7A2 2 0 0 1 5.4 3H17v11l-4.6 7.4A2 2 0 0 1 9 18.1Z"/></svg>','Bad reply',function(b){ m.feedback=m.feedback==='down'?null:'down'; render(); });
+   if(m.feedback==='down') downBtn.style.color='#f87171';
+   bar.appendChild(downBtn);
+   bar.appendChild(btn('<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>','Redo answer',function(b){
+     var hist=histories[mode];
+     var lastUser=null;
+     for(var i=idx-1;i>=0;i--){ if(hist[i].role==='user'){ lastUser=hist[i]; break; } }
+     if(!lastUser) return;
+     hist.splice(idx,1); render();
+     var typing=bubble('Thinking...',false); box.appendChild(typing); box.scrollTop=box.scrollHeight;
+     var msgs=[{role:'system',content:systemPrompt()}].concat(hist.slice(-6));
+     askOnlineAI(msgs).then(function(answer){
+       hist.push({role:'assistant',content:answer}); render(); if(window.__aiSaveChat)window.__aiSaveChat();
+     }).catch(function(){
+       hist.push({role:'assistant',content:'Sorry, I could not reach the AI. Check your internet and try again.'}); render();
+     });
+   }));
+   return bar;
+ }
  function render(){
    box.innerHTML='';
    if(!histories[mode].length){
      box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':'Hi! I\'m your AI assistant. Ask me anything — homework, ideas, explanations, writing help, you name it.',false));
    }
-   histories[mode].forEach(function(m){ var bb=bubble(m.content,m.role==='user'); if(m.image){ var im=document.createElement('img'); im.src=m.image; im.style.cssText='display:block;max-width:220px;width:100%;border-radius:12px;margin-bottom:8px;'; bb.insertBefore(im,bb.firstChild); } box.appendChild(bb); });
+   histories[mode].forEach(function(m,idx){ var bb=bubble(m.content,m.role==='user'); if(m.image){ var im=document.createElement('img'); im.src=m.image; im.style.cssText='display:block;max-width:220px;width:100%;border-radius:12px;margin-bottom:8px;'; bb.insertBefore(im,bb.firstChild); } box.appendChild(bb); if(m.role==='assistant') box.appendChild(actionBar(m,idx)); });
    box.scrollTop=box.scrollHeight;
  }
  function systemPrompt(){
