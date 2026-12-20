@@ -2453,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.20.10";
+      var APP_VERSION="2026.12.20.11";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -3081,7 +3081,7 @@ document.addEventListener('DOMContentLoaded', function () {
  function adjust(){
    var kb=0;
    if(window.visualViewport) kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
-   if(kb>80){
+   if(kb>80&&window.innerWidth<=700){
      bar.style.position='fixed'; bar.style.left='12px'; bar.style.right='12px';
      bar.style.bottom=(kb+10)+'px'; bar.style.zIndex='10001';
      bar.style.background='transparent'; bar.style.borderRadius='0'; bar.style.padding='0';
@@ -3090,7 +3090,7 @@ document.addEventListener('DOMContentLoaded', function () {
        preview.style.bottom=(kb+76)+'px'; preview.style.zIndex='10001';
      }
    } else {
-     if(document.body.classList.contains('in-app')){bar.style.position='fixed';bar.style.left='10px';bar.style.right='10px';bar.style.bottom='80px';bar.style.zIndex='10001';bar.style.background='';bar.style.padding='';}else{bar.style.position='';bar.style.left='';bar.style.right='';bar.style.bottom='';bar.style.zIndex='';bar.style.background='';bar.style.padding='';}
+     if(document.body.classList.contains('in-app')&&window.innerWidth<=700){bar.style.position='fixed';bar.style.left='10px';bar.style.right='10px';bar.style.bottom='80px';bar.style.zIndex='10001';bar.style.background='';bar.style.padding='';}else{bar.style.position='';bar.style.left='';bar.style.right='';bar.style.bottom='';bar.style.zIndex='';bar.style.background='';bar.style.padding='';}
      if(preview){ preview.style.position=''; preview.style.left=''; preview.style.right=''; preview.style.bottom=''; preview.style.zIndex=''; }
    }
  }
