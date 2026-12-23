@@ -2504,7 +2504,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.12";
+      var APP_VERSION="2026.12.23.13";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2960,7 +2960,7 @@ document.addEventListener('DOMContentLoaded', function () {
  document.getElementById('ai-new-chat').addEventListener('click',function(){
    currentId=null;
    window.__aiHistories.doc=[]; window.__aiHistories.general=[];
-   window.__aiRender(); close(); renderList();
+   window.__aiRender(); renderList();
  });
  document.getElementById('ai-drawer-doc').addEventListener('click',function(){ window.__aiSetMode('doc'); close(); });
  document.getElementById('ai-drawer-general').addEventListener('click',function(){ window.__aiSetMode('general'); close(); });
