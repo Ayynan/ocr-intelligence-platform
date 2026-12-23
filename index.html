@@ -716,6 +716,14 @@ html:has(body.in-app){overscroll-behavior-y:none}
 }
 @media (min-width:701px){#ai-suggest{display:none!important;}}
 </style>
+
+<style>
+#ai-chat-list{scrollbar-width:thin;scrollbar-color:#334155 transparent;}
+#ai-chat-list::-webkit-scrollbar{width:8px;}
+#ai-chat-list::-webkit-scrollbar-track{background:transparent;}
+#ai-chat-list::-webkit-scrollbar-thumb{background:#334155;border-radius:8px;}
+#ai-chat-box{scrollbar-width:thin;scrollbar-color:#334155 transparent;}
+</style>
 </head>
 <body class="logged-out">
 <script>if((window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: window-controls-overlay)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||window.matchMedia("(display-mode: fullscreen)").matches)||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
@@ -2504,7 +2512,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.13";
+      var APP_VERSION="2026.12.23.14";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
