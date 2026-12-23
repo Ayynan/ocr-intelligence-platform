@@ -2454,7 +2454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.2";
+      var APP_VERSION="2026.12.23.3";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2720,6 +2720,9 @@ document.addEventListener('DOMContentLoaded', function () {
      }
      cloudFirst=false;
      try{localStorage.setItem('docuscan_ai_chats',JSON.stringify(cloudChats));}catch(e){}
+     if(currentId && !cloudChats.find(function(c){return c.id===currentId;})){
+       currentId=null; window.__aiHistories.doc=[]; window.__aiHistories.general=[]; window.__aiRender();
+     }
      renderList();
    },function(){ renderList(); });
  }
