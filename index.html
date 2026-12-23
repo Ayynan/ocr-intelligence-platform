@@ -2512,7 +2512,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.14";
+      var APP_VERSION="2026.12.23.15";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2953,7 +2953,7 @@ document.addEventListener('DOMContentLoaded', function () {
        currentId=c.id;
        window.__aiHistories[c.mode]=c.messages.slice();
        window.__aiSetMode(c.mode);
-       close(); renderList();
+       renderList();
      });
      wrap.appendChild(row); wrap.appendChild(menu);
      list.appendChild(wrap);
