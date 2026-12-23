@@ -700,6 +700,22 @@ html:has(body.in-app){overscroll-behavior-y:none}
  #ai-chat-box::-webkit-scrollbar{width:8px;} #ai-chat-box::-webkit-scrollbar-thumb{background:#334155;border-radius:8px;}
 }
 </style>
+
+<style>
+@media (max-width:700px){
+ body.in-app #ai-heading{text-align:left!important;margin:18px 6px 6px!important;}
+ body.in-app #ai-heading i{display:none!important;}
+ body.in-app #ai-heading h2{font-size:1.9rem!important;margin:0!important;}
+ body.in-app #ai-heading p{font-size:.95rem!important;margin-top:6px!important;}
+ body.in-app #ai-doc-status{text-align:left!important;margin:2px 6px 10px!important;}
+ body.in-app #ai-chat-box{padding:6px 6px 18px!important;}
+ body.in-app #ai-input-bar{background:rgba(18,24,42,.97);padding:6px;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.55);box-sizing:border-box;}
+ body.in-app #ai-drawer{width:min(300px,84vw)!important;border-radius:0 22px 22px 0;}
+ #ai-suggest{display:flex;gap:8px;flex-wrap:wrap;padding:4px 6px 10px;}
+ #ai-suggest button{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#bfdbfe;border-radius:999px;padding:9px 14px;font-weight:600;cursor:pointer;}
+}
+@media (min-width:701px){#ai-suggest{display:none!important;}}
+</style>
 </head>
 <body class="logged-out">
 <script>if((window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: window-controls-overlay)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||window.matchMedia("(display-mode: fullscreen)").matches)||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
@@ -1055,6 +1071,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
             <button type="button" id="ai-mode-general" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>General AI</button>
         </div>
         <div id="ai-doc-status" style="color:#94a3b8;font-size:.85rem;margin-bottom:10px;text-align:center;"></div>
+        <div id="ai-suggest"><button type="button" data-q="Summarize my document">Summarize my document</button><button type="button" data-q="Draw a blue mountain at sunrise">Draw a photo</button><button type="button" data-q="Help me with my homework">Homework help</button><button type="button" data-q="Translate this to Arabic: ">Translate</button></div>
         <div id="ai-chat-box" style="display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:52vh;overflow-y:auto;padding:14px;background:rgba(15,23,42,.6);border:1px solid var(--border);border-radius:14px;box-sizing:border-box;"></div>
         <div id="ai-image-preview" style="display:none;align-items:center;gap:10px;margin-top:12px;background:#151c2e;border:1px solid var(--border);border-radius:16px;padding:10px;">
             <img id="ai-preview-img" alt="Attached image" style="width:56px;height:56px;object-fit:cover;border-radius:12px;">
@@ -2487,7 +2504,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.11";
+      var APP_VERSION="2026.12.23.12";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2720,7 +2737,7 @@ document.addEventListener('DOMContentLoaded', function () {
    return wrap;
  }
  function render(){
-   var hd=document.getElementById('ai-heading'); if(hd) hd.style.display=(window.innerWidth>700&&histories[mode].length)?'none':'';
+   var hd=document.getElementById('ai-heading'); if(hd) hd.style.display=histories[mode].length?'none':''; var sg=document.getElementById('ai-suggest'); if(sg) sg.style.display=histories[mode].length?'none':'';
    box.innerHTML='';
    if(!histories[mode].length){
      box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI, built by Ayynan. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':"Hey there! 👋 I'm Docu AI, your friendly assistant inside DocuScan AI Pro (proudly built by Ayynan!).\n\nHow can I help you scan, organize, or manage your documents today? Let's make paperwork a breeze! 📄✨\n\nWhat I CAN do:\n• Solve questions like homework, riddles, or math problems\n• Summarize long documents into quick bullet points\n• Extract text from images or scanned documents\n• Translate text and documents into different languages\n• Answer questions about the documents you upload\n• Chat with you in different languages\n• Generate photos — say 'draw a...'\n\nWhat I CANNOT do:\n• Interact with the physical world, like printing or grabbing papers\n• Build entire websites from scratch\n• Access your personal private data outside of what you share with me in the app",false));
@@ -3269,6 +3286,9 @@ document.addEventListener('DOMContentLoaded', function () {
  input.addEventListener('focus',function(){ setTimeout(adjust,150); setTimeout(adjust,450); });
  input.addEventListener('blur',function(){ setTimeout(adjust,150); });
 })();
+</script>
+<script>
+document.querySelectorAll('#ai-suggest button').forEach(function(b){b.addEventListener('click',function(){var i=document.getElementById('ai-chat-input');i.value=b.dataset.q;i.focus();if(!b.dataset.q.endsWith(': '))document.getElementById('ai-chat-send').click();});});
 </script>
 </body>
 </html>
