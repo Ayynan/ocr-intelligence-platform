@@ -2454,7 +2454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.3";
+      var APP_VERSION="2026.12.23.4";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2563,10 +2563,20 @@ document.addEventListener('DOMContentLoaded', function () {
    
    render(); refreshStatus();
  }
+
+ function fmtMd(text){
+   var esc=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+   esc=esc.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+   esc=esc.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+   esc=esc.replace(/`([^`\n]+)`/g,'<code style="background:rgba(148,163,184,.2);padding:1px 5px;border-radius:5px;">$1</code>');
+   esc=esc.replace(/^#{1,3}\s+(.+)$/gm,'<strong>$1</strong>');
+   esc=esc.replace(/^\s*[-*]\s+/gm,'• ');
+   return esc;
+ }
  function bubble(text,me){
    var d=document.createElement('div');
    d.style.cssText='max-width:85%;padding:11px 14px;border-radius:14px;line-height:1.5;font-size:.92rem;white-space:pre-wrap;word-break:break-word;'+(me?'align-self:flex-end;background:#3b82f6;color:#fff;border-bottom-right-radius:4px;':'align-self:flex-start;background:rgba(59,130,246,.12);color:#e2e8f0;border:1px solid rgba(59,130,246,.25);border-bottom-left-radius:4px;');
-   d.textContent=text; return d;
+   if(me) d.textContent=text; else d.innerHTML=fmtMd(text); return d;
  }
 
  function actionBar(m,idx){
