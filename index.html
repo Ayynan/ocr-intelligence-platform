@@ -2454,7 +2454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.5";
+      var APP_VERSION="2026.12.23.6";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2718,7 +2718,12 @@ document.addEventListener('DOMContentLoaded', function () {
      var typing2=bubble(isVideo?'Creating your music video... this can take up to a minute 🎬':'Drawing your photo... this can take up to a minute 🎨',false);
      box.appendChild(typing2); box.scrollTop=box.scrollHeight;
      var url=imgUrl(prompt+(isVideo?', cinematic music video scene, vibrant':''));
-     loadImg(url).then(function(){
+     function tryLoad(n){
+       return fetch(url).then(function(r){ if(!r.ok) throw new Error('busy'); return r.blob(); })
+         .then(function(bl){ if(bl.size<8000) throw new Error('busy'); return loadImg(url); })
+         .catch(function(e){ if(n<1){ typing2.textContent='Free photo service is busy — waiting a minute, then trying again...'; return new Promise(function(res){setTimeout(res,50000);}).then(function(){return tryLoad(n+1);}); } throw e; });
+     }
+     tryLoad(0).then(function(){
        histories[mode].push(isVideo?{role:'assistant',content:'Here is your music video 🎬 Tap Play — or Download to save it.',image:url,video:true,title:prompt}
          :{role:'assistant',content:'Here is your photo 🎨',image:url});
        render(); if(window.__aiSaveChat)window.__aiSaveChat();
