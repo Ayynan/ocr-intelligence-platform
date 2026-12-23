@@ -41,6 +41,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
         :root {
             --bg-base: #090d16;
@@ -2453,7 +2454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.20.11";
+      var APP_VERSION="2026.12.23.1";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2690,8 +2691,31 @@ document.addEventListener('DOMContentLoaded', function () {
 (function(){
  var drawer=document.getElementById('ai-drawer'),back=document.getElementById('ai-drawer-backdrop'),list=document.getElementById('ai-chat-list'),search=document.getElementById('ai-chat-search');
  var currentId=null;
- function load(){ try{return JSON.parse(localStorage.getItem('docuscan_ai_chats')||'[]');}catch(e){return[];} }
- function saveAll(c){ try{localStorage.setItem('docuscan_ai_chats',JSON.stringify(c.slice(0,50)));}catch(e){} }
+ function load(){ if(cloudChats) return cloudChats.slice(); try{return JSON.parse(localStorage.getItem('docuscan_ai_chats')||'[]');}catch(e){return[];} }
+ function saveAll(c){ var prev=load(); cloudChats=c.slice(0,50); try{localStorage.setItem('docuscan_ai_chats',JSON.stringify(cloudChats));}catch(e){} cloudSync(cloudChats,prev); }
+ var cloudChats=null,cloudUid=null;
+ function cloudClean(c){ var x=JSON.parse(JSON.stringify(c)); x.messages=(x.messages||[]).map(function(m){ if(m.image&&m.image.length>200000) delete m.image; return m; }); return x; }
+ function cloudSync(chats,prev){
+   if(!cloudUid||!window.firebase||!firebase.firestore) return;
+   var col=firebase.firestore().collection('users').doc(cloudUid).collection('chats');
+   chats.slice(0,50).forEach(function(c){ col.doc(c.id).set(cloudClean(c)).catch(function(){}); });
+   (prev||[]).forEach(function(c){ if(!chats.find(function(x){return x.id===c.id;})) col.doc(c.id).delete().catch(function(){}); });
+ }
+ function cloudLoad(user){
+   cloudUid=user?user.uid:null; cloudChats=null;
+   if(!user||!window.firebase||!firebase.firestore){ renderList(); return; }
+   firebase.firestore().collection('users').doc(user.uid).collection('chats').get().then(function(snap){
+     var remote=[]; snap.forEach(function(d){ remote.push(d.data()); });
+     var local=[]; try{local=JSON.parse(localStorage.getItem('docuscan_ai_chats')||'[]');}catch(e){}
+     var byId={}; remote.concat(local).forEach(function(c){ if(!byId[c.id]||(c.time||0)>(byId[c.id].time||0)) byId[c.id]=c; });
+     cloudChats=Object.keys(byId).map(function(k){return byId[k];}).sort(function(a,b){return b.time-a.time;}).slice(0,50);
+     try{localStorage.setItem('docuscan_ai_chats',JSON.stringify(cloudChats));}catch(e){}
+     cloudSync(cloudChats,[]);
+     renderList();
+   }).catch(function(){ renderList(); });
+ }
+ if(window.firebase&&firebase.auth) firebase.auth().onAuthStateChanged(cloudLoad);
+
  window.__aiSaveChat=function(){
    var mode=window.__aiMode(),hist=window.__aiHistories[mode];
    if(!hist.length) return;
@@ -2780,7 +2804,7 @@ document.addEventListener('DOMContentLoaded', function () {
  document.getElementById('ai-drawer-doc').addEventListener('click',function(){ window.__aiSetMode('doc'); close(); });
  document.getElementById('ai-drawer-general').addEventListener('click',function(){ window.__aiSetMode('general'); close(); });
  document.getElementById('ai-clear-chats').addEventListener('click',function(){
-   if(!confirm('Delete all saved AI chats on this device?')) return;
+   if(!confirm('Delete all saved AI chats from your account?')) return;
    saveAll([]); currentId=null; window.__aiHistories.doc=[]; window.__aiHistories.general=[]; window.__aiRender(); renderList();
  });
 })();
