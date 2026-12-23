@@ -689,6 +689,15 @@ html:has(body.in-app){overscroll-behavior-y:none}
  #ai-view.active-view>div>div:nth-of-type(3) p{font-size:.78rem!important;}
  #ai-doc-status{margin:0 0 4px!important;font-size:.78rem!important;}
  #ai-view.active-view #ai-image-preview{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;width:min(920px,calc(100vw - 48px));z-index:60;margin:0!important;box-sizing:border-box;}
+
+ #ai-view.active-view{transition:left .28s ease;}
+ body.ai-side-open #ai-view.active-view{left:280px;width:auto;}
+ body.ai-side-open #ai-view.active-view #ai-input-bar{left:calc(50% + 140px);}
+ body.ai-side-open #ai-view.active-view #ai-image-preview{left:calc(50% + 140px);}
+ #ai-drawer{width:280px!important;}
+ @media (min-width:701px){ #ai-drawer{top:118px!important;height:auto!important;bottom:0;} #ai-drawer-backdrop{display:none!important;} }
+ #ai-view.active-view #ai-chat-box{padding-left:max(28px,calc((100% - 860px)/2))!important;padding-right:max(28px,calc((100% - 860px)/2))!important;}
+ #ai-chat-box::-webkit-scrollbar{width:8px;} #ai-chat-box::-webkit-scrollbar-thumb{background:#334155;border-radius:8px;}
 }
 </style>
 </head>
@@ -1036,7 +1045,7 @@ html:has(body.in-app){overscroll-behavior-y:none}
         </div>
         
         <button type="button" id="ai-top-new-chat" aria-label="New chat" style="float:right;background:transparent;border:1px solid var(--border);border-radius:10px;color:#fff;font-size:1.05rem;padding:8px 13px;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-        <div style="text-align:center;margin-bottom:16px;">
+        <div id="ai-heading" style="text-align:center;margin-bottom:16px;">
             <i class="fa-solid fa-robot" style="font-size:2.2rem;color:#3b82f6;"></i>
             <h2 style="color:#fff;margin:8px 0 4px;">Docu AI</h2>
             <p style="color:#94a3b8;margin:0;font-size:.9rem;">Your friendly AI assistant, powered by DocuScan</p>
@@ -2478,7 +2487,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.10";
+      var APP_VERSION="2026.12.23.11";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2711,6 +2720,7 @@ document.addEventListener('DOMContentLoaded', function () {
    return wrap;
  }
  function render(){
+   var hd=document.getElementById('ai-heading'); if(hd) hd.style.display=(window.innerWidth>700&&histories[mode].length)?'none':'';
    box.innerHTML='';
    if(!histories[mode].length){
      box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI, built by Ayynan. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':"Hey there! 👋 I'm Docu AI, your friendly assistant inside DocuScan AI Pro (proudly built by Ayynan!).\n\nHow can I help you scan, organize, or manage your documents today? Let's make paperwork a breeze! 📄✨\n\nWhat I CAN do:\n• Solve questions like homework, riddles, or math problems\n• Summarize long documents into quick bullet points\n• Extract text from images or scanned documents\n• Translate text and documents into different languages\n• Answer questions about the documents you upload\n• Chat with you in different languages\n• Generate photos — say 'draw a...'\n\nWhat I CANNOT do:\n• Interact with the physical world, like printing or grabbing papers\n• Build entire websites from scratch\n• Access your personal private data outside of what you share with me in the app",false));
@@ -2924,8 +2934,8 @@ document.addEventListener('DOMContentLoaded', function () {
      list.appendChild(wrap);
    });
  }
- function open(){ drawer.style.transform='translateX(0)'; back.style.opacity='1'; back.style.pointerEvents='auto'; renderList(); }
- function close(){ drawer.style.transform='translateX(-105%)'; back.style.opacity='0'; back.style.pointerEvents='none'; }
+ function open(){ document.body.classList.add('ai-side-open'); drawer.style.transform='translateX(0)'; back.style.opacity='1'; back.style.pointerEvents='auto'; renderList(); }
+ function close(){ document.body.classList.remove('ai-side-open'); drawer.style.transform='translateX(-105%)'; back.style.opacity='0'; back.style.pointerEvents='none'; }
  document.getElementById('ai-menu-btn').addEventListener('click',open);
  document.getElementById('ai-drawer-close').addEventListener('click',close);
  back.addEventListener('click',close);
