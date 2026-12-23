@@ -2454,7 +2454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.4";
+      var APP_VERSION="2026.12.23.5";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2621,12 +2621,77 @@ document.addEventListener('DOMContentLoaded', function () {
    }));
    return bar;
  }
+ function imgUrl(prompt,seed){ return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=768&height=768&seed='+(seed||Math.floor(Math.random()*99999))+'&nologo=true'; }
+ function loadImg(url){ return new Promise(function(res,rej){ var im=new Image(); im.crossOrigin='anonymous'; im.onload=function(){res(im);}; im.onerror=rej; im.src=url; }); }
+ function playMusic(dest){
+   var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+   var ctx=new AC(), out=ctx.createGain(); out.gain.value=.18; out.connect(ctx.destination);
+   if(dest) out.connect(dest);
+   var notes=[261.6,329.6,392,523.3,392,329.6,293.7,392,440,523.3,587.3,523.3,440,392,329.6,261.6];
+   notes.forEach(function(f,i){ var o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.value=f;
+     g.gain.setValueAtTime(0,ctx.currentTime+i*.62); g.gain.linearRampToValueAtTime(1,ctx.currentTime+i*.62+.05);
+     g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.62+.6);
+     o.connect(g); g.connect(out); o.start(ctx.currentTime+i*.62); o.stop(ctx.currentTime+i*.62+.65); });
+   return ctx;
+ }
+ function videoPlayer(m){
+   var wrap=document.createElement('div'); wrap.style.cssText='margin-top:8px;';
+   var cv=document.createElement('canvas'); cv.width=640; cv.height=640;
+   cv.style.cssText='width:100%;max-width:340px;border-radius:14px;display:block;background:#0b1120;';
+   var row=document.createElement('div'); row.style.cssText='display:flex;gap:8px;margin-top:8px;';
+   function mkBtn(t){ var b=document.createElement('button'); b.type='button'; b.textContent=t;
+     b.style.cssText='padding:9px 16px;border-radius:999px;border:none;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;'; return b; }
+   var play=mkBtn('▶ Play music video'), dl=mkBtn('⬇ Download video');
+   dl.style.background='rgba(59,130,246,.18)'; dl.style.color='#93c5fd';
+   row.appendChild(play); row.appendChild(dl); wrap.appendChild(cv); wrap.appendChild(row);
+   var img=null;
+   loadImg(m.image).then(function(im){ img=im; draw(0); }).catch(function(){});
+   function draw(t){
+     var c=cv.getContext('2d'); c.fillStyle='#0b1120'; c.fillRect(0,0,640,640);
+     if(img){ var z=1.05+0.18*Math.abs(Math.sin(t/2800)); var w=640*z,h=640*z;
+       c.save(); c.filter='hue-rotate('+Math.round(18*Math.sin(t/1600))+'deg) saturate(1.15)';
+       c.drawImage(img,(640-w)/2+14*Math.sin(t/2000),(640-h)/2,w,h); c.restore(); }
+     var g=c.createLinearGradient(0,470,0,640); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.78)');
+     c.fillStyle=g; c.fillRect(0,470,640,170);
+     c.fillStyle='#fff'; c.textAlign='center'; c.font='bold 30px Arial';
+     var title=(m.title||'Docu AI Music Video').slice(0,34);
+     c.fillText(title,320,585);
+     c.font='17px Arial'; c.fillStyle='#bfdbfe'; c.fillText('Made with Docu AI • Built by Ayynan',320,615);
+   }
+   function animate(recorder){
+     var start=performance.now();
+     function frame(now){ var t=now-start; draw(t); if(t<10000) requestAnimationFrame(frame);
+       else if(recorder&&recorder.state!=='inactive') recorder.stop(); }
+     requestAnimationFrame(frame);
+   }
+   play.addEventListener('click',function(){ playMusic(null); animate(null); });
+   dl.addEventListener('click',function(){
+     try{
+       var stream=cv.captureStream(30);
+       var AC=window.AudioContext||window.webkitAudioContext; var actx=new AC();
+       var dest=actx.createMediaStreamDestination();
+       var notes=[261.6,329.6,392,523.3,392,329.6,293.7,392,440,523.3,587.3,523.3,440,392,329.6,261.6];
+       var out=actx.createGain(); out.gain.value=.18; out.connect(dest);
+       notes.forEach(function(f,i){ var o=actx.createOscillator(),g=actx.createGain(); o.type='triangle'; o.frequency.value=f;
+         g.gain.setValueAtTime(0,actx.currentTime+i*.62); g.gain.linearRampToValueAtTime(1,actx.currentTime+i*.62+.05);
+         g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+i*.62+.6);
+         o.connect(g); g.connect(out); o.start(actx.currentTime+i*.62); o.stop(actx.currentTime+i*.62+.65); });
+       dest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+       var rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm')?'video/webm':''});
+       var chunks=[]; rec.ondataavailable=function(e){ if(e.data.size)chunks.push(e.data); };
+       rec.onstop=function(){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+         a.download='docu-ai-music-video.webm'; a.click(); dl.textContent='⬇ Download video'; };
+       dl.textContent='Recording 10s...'; rec.start(); animate(rec);
+     }catch(e){ alert('Video download is not supported in this browser.'); }
+   });
+   return wrap;
+ }
  function render(){
    box.innerHTML='';
    if(!histories[mode].length){
-     box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI, built by Ayynan. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':"Hey there! 👋 I'm Docu AI, your friendly assistant inside DocuScan AI Pro (proudly built by Ayynan!).\n\nHow can I help you scan, organize, or manage your documents today? Let's make paperwork a breeze! 📄✨\n\nWhat I CAN do:\n• Solve questions like homework, riddles, or math problems\n• Summarize long documents into quick bullet points\n• Extract text from images or scanned documents\n• Translate text and documents into different languages\n• Answer questions about the documents you upload\n• Chat with you in different languages\n\nWhat I CANNOT do:\n• Interact with the physical world, like printing or grabbing papers\n• Build entire websites from scratch\n• Access your personal private data outside of what you share with me in the app",false));
+     box.appendChild(bubble(mode==='summary'?'Hi! I\'m your Summarize AI. Extract a document, then type \'summarize\' or \'explain simply\' and I\'ll make it clear and short.':mode==='doc'?'Hi! I\'m your Document AI, built by Ayynan. Extract text from an image or PDF, then ask me to summarize it, explain it, or answer questions about it.':"Hey there! 👋 I'm Docu AI, your friendly assistant inside DocuScan AI Pro (proudly built by Ayynan!).\n\nHow can I help you scan, organize, or manage your documents today? Let's make paperwork a breeze! 📄✨\n\nWhat I CAN do:\n• Solve questions like homework, riddles, or math problems\n• Summarize long documents into quick bullet points\n• Extract text from images or scanned documents\n• Translate text and documents into different languages\n• Answer questions about the documents you upload\n• Chat with you in different languages\n• Generate photos — say 'draw a...'\n• Make simple music videos — say 'make a music video about...'\n\nWhat I CANNOT do:\n• Interact with the physical world, like printing or grabbing papers\n• Build entire websites from scratch\n• Access your personal private data outside of what you share with me in the app",false));
    }
-   histories[mode].forEach(function(m,idx){ var bb=bubble(m.content,m.role==='user'); if(m.image){ var im=document.createElement('img'); im.src=m.image; im.style.cssText='display:block;max-width:220px;width:100%;border-radius:12px;margin-bottom:8px;'; bb.insertBefore(im,bb.firstChild); } box.appendChild(bb); if(m.role==='assistant') box.appendChild(actionBar(m,idx)); });
+   histories[mode].forEach(function(m,idx){ var bb=bubble(m.content,m.role==='user'); if(m.image){ var im=document.createElement('img'); im.src=m.image; im.style.cssText='display:block;max-width:220px;width:100%;border-radius:12px;margin-bottom:8px;'; bb.insertBefore(im,bb.firstChild); } box.appendChild(bb); if(m.video) bb.appendChild(videoPlayer(m)); if(m.role==='assistant') box.appendChild(actionBar(m,idx)); });
    box.scrollTop=box.scrollHeight;
  }
  function systemPrompt(){
@@ -2645,6 +2710,24 @@ document.addEventListener('DOMContentLoaded', function () {
    var q=input.value.trim(); if(!q) return;
    input.value='';
    histories[mode].push({role:'user',content:q}); render();
+   var low=q.toLowerCase();
+   var isVideo=/(music video|make.*video|create.*video|generate.*video)/.test(low);
+   var isImage=!isVideo&&/(draw|generate.*(image|photo|picture)|create.*(image|photo|picture)|make.*(image|photo|picture)|photo of|image of|picture of)/.test(low);
+   if(isVideo||isImage){
+     var prompt=q.replace(/^(please\s+)?(draw|generate|create|make)( me| us)?( an?| the)?( music video| video| image| photo| picture)?( of| about| for)?\s*/i,'').trim()||q;
+     var typing2=bubble(isVideo?'Creating your music video... this can take up to a minute 🎬':'Drawing your photo... this can take up to a minute 🎨',false);
+     box.appendChild(typing2); box.scrollTop=box.scrollHeight;
+     var url=imgUrl(prompt+(isVideo?', cinematic music video scene, vibrant':''));
+     loadImg(url).then(function(){
+       histories[mode].push(isVideo?{role:'assistant',content:'Here is your music video 🎬 Tap Play — or Download to save it.',image:url,video:true,title:prompt}
+         :{role:'assistant',content:'Here is your photo 🎨',image:url});
+       render(); if(window.__aiSaveChat)window.__aiSaveChat();
+     }).catch(function(){
+       histories[mode].push({role:'assistant',content:'Sorry, the free photo service is busy right now (one photo per minute). Wait a minute and ask me again.'});
+       render();
+     });
+     return;
+   }
    var typing=bubble('Thinking...',false); box.appendChild(typing); box.scrollTop=box.scrollHeight;
    sendBtn.disabled=true; sendBtn.textContent='...';
    var msgs=[{role:'system',content:systemPrompt()}].concat(histories[mode].slice(-6));
