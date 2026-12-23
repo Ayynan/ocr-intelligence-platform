@@ -667,6 +667,18 @@ html:has(body.in-app){overscroll-behavior-y:none}
  body.in-app header{position:fixed;top:0;left:0;right:0;z-index:9001;background:#090d16;border-bottom:1px solid var(--border);padding:10px 14px;margin:0;box-sizing:border-box;}
 }
 </style>
+
+<style>
+@media (min-width:701px){
+ body:has(#ai-view.active-view){overflow:hidden!important;}
+ body:has(#ai-view.active-view) #feedback-toggle-btn{display:none!important;}
+ #ai-view.active-view{position:fixed;top:118px;left:0;right:0;bottom:0;width:100vw;margin:0;border-radius:0;z-index:50;}
+ #ai-view.active-view>div{max-width:none!important;height:100%;display:flex;flex-direction:column;padding:8px 28px 96px!important;box-sizing:border-box;}
+ #ai-view.active-view #ai-chat-box{flex:1;min-height:0!important;max-height:none!important;width:100%;}
+ #ai-view.active-view #ai-input-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:min(920px,calc(100vw - 48px));z-index:60;margin:0!important;background:rgba(10,15,28,.92);padding:8px;border-radius:999px;box-shadow:0 12px 40px rgba(0,0,0,.55);box-sizing:border-box;}
+ #ai-view.active-view #ai-image-preview{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;width:min(920px,calc(100vw - 48px));z-index:60;margin:0!important;box-sizing:border-box;}
+}
+</style>
 </head>
 <body class="logged-out">
 <script>if((window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: window-controls-overlay)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||window.matchMedia("(display-mode: fullscreen)").matches)||window.navigator.standalone===true){document.body.classList.add("in-app");}</script>
@@ -2454,7 +2466,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.7";
+      var APP_VERSION="2026.12.23.8";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
