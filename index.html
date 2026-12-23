@@ -2454,7 +2454,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
     <script>
     (function(){
-      var APP_VERSION="2026.12.23.1";
+      var APP_VERSION="2026.12.23.2";
       var inApp=(window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||window.matchMedia('(display-mode: minimal-ui)').matches||window.matchMedia('(display-mode: fullscreen)').matches)||window.navigator.standalone===true;
       if(!inApp) return;
       var updRow=document.getElementById('btn-open-updates');
@@ -2693,7 +2693,7 @@ document.addEventListener('DOMContentLoaded', function () {
  var currentId=null;
  function load(){ if(cloudChats) return cloudChats.slice(); try{return JSON.parse(localStorage.getItem('docuscan_ai_chats')||'[]');}catch(e){return[];} }
  function saveAll(c){ var prev=load(); cloudChats=c.slice(0,50); try{localStorage.setItem('docuscan_ai_chats',JSON.stringify(cloudChats));}catch(e){} cloudSync(cloudChats,prev); }
- var cloudChats=null,cloudUid=null;
+ var cloudChats=null,cloudUid=null,cloudUnsub=null,cloudFirst=true;
  function cloudClean(c){ var x=JSON.parse(JSON.stringify(c)); x.messages=(x.messages||[]).map(function(m){ if(m.image&&m.image.length>200000) delete m.image; return m; }); return x; }
  function cloudSync(chats,prev){
    if(!cloudUid||!window.firebase||!firebase.firestore) return;
@@ -2702,17 +2702,26 @@ document.addEventListener('DOMContentLoaded', function () {
    (prev||[]).forEach(function(c){ if(!chats.find(function(x){return x.id===c.id;})) col.doc(c.id).delete().catch(function(){}); });
  }
  function cloudLoad(user){
-   cloudUid=user?user.uid:null; cloudChats=null;
+   cloudUid=user?user.uid:null; cloudChats=null; cloudFirst=true;
+   if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
    if(!user||!window.firebase||!firebase.firestore){ renderList(); return; }
-   firebase.firestore().collection('users').doc(user.uid).collection('chats').get().then(function(snap){
+   var syncedKey='docuscan_ai_synced_'+user.uid;
+   cloudUnsub=firebase.firestore().collection('users').doc(user.uid).collection('chats').onSnapshot(function(snap){
      var remote=[]; snap.forEach(function(d){ remote.push(d.data()); });
-     var local=[]; try{local=JSON.parse(localStorage.getItem('docuscan_ai_chats')||'[]');}catch(e){}
-     var byId={}; remote.concat(local).forEach(function(c){ if(!byId[c.id]||(c.time||0)>(byId[c.id].time||0)) byId[c.id]=c; });
-     cloudChats=Object.keys(byId).map(function(k){return byId[k];}).sort(function(a,b){return b.time-a.time;}).slice(0,50);
+     if(cloudFirst && !localStorage.getItem(syncedKey)){
+       var local=[]; try{local=JSON.parse(localStorage.getItem('docuscan_ai_chats')||'[]');}catch(e){}
+       var byId={}; remote.concat(local).forEach(function(c){ if(!byId[c.id]||(c.time||0)>(byId[c.id].time||0)) byId[c.id]=c; });
+       remote=Object.keys(byId).map(function(k){return byId[k];});
+       localStorage.setItem(syncedKey,'1');
+       cloudChats=remote.sort(function(a,b){return b.time-a.time;}).slice(0,50);
+       cloudSync(cloudChats,[]);
+     } else {
+       cloudChats=remote.sort(function(a,b){return b.time-a.time;}).slice(0,50);
+     }
+     cloudFirst=false;
      try{localStorage.setItem('docuscan_ai_chats',JSON.stringify(cloudChats));}catch(e){}
-     cloudSync(cloudChats,[]);
      renderList();
-   }).catch(function(){ renderList(); });
+   },function(){ renderList(); });
  }
  if(window.firebase&&firebase.auth) firebase.auth().onAuthStateChanged(cloudLoad);
 
@@ -2760,10 +2769,10 @@ document.addEventListener('DOMContentLoaded', function () {
      }
      menu.appendChild(item('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:10px;"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Rename',function(){
        var name=prompt('Rename chat:',c.title);
-       if(name&&name.trim()){ var all=load(); var x=all.find(function(y){return y.id===c.id;}); if(x){x.title=name.trim().slice(0,60); x.renamed=true; saveAll(all);} renderList(); }
+       if(name&&name.trim()){ var all=load(); var x=all.find(function(y){return y.id===c.id;}); if(x){x.title=name.trim().slice(0,60); x.renamed=true; x.time=Date.now(); saveAll(all);} renderList(); }
      }));
      menu.appendChild(item(c.pinned?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:10px;"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3 1-7Z"/></svg>Unpin':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:10px;"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3 1-7Z"/></svg>Pin to top',function(){
-       var all=load(); var x=all.find(function(y){return y.id===c.id;}); if(x){x.pinned=!x.pinned; saveAll(all);} renderList();
+       var all=load(); var x=all.find(function(y){return y.id===c.id;}); if(x){x.pinned=!x.pinned; x.time=Date.now(); saveAll(all);} renderList();
      }));
      menu.appendChild(item('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:10px;"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Delete',function(){
        if(!confirm('Delete this chat? This cannot be undone.')) return;
